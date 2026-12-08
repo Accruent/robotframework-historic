@@ -489,7 +489,7 @@ Logged as **QE-7371** — RFHistoric: Gate register and new-project routes to Le
 7. Format-specific options: enable **Enclose export in a transaction**, leave others as default
 8. Object creation options: enable **Add `DROP TABLE / VIEW / PROCEDURE / FUNCTION / EVENT / TRIGGER` statement** and **`IF NOT EXISTS`**
 9. Data creation options: **both of the above** (column names + multiple rows), **Dump TIMESTAMP columns in UTC** on
-10. Click **Export** — file downloads to local machine as `azure-rfhistoric-mysql.accruentsystems.com.sql`
+10. Click **Export** — file downloads to local machine as `<prod-db-host>.sql`
 
 **Store the backup file** in a safe location (local machine, OneDrive, or shared drive) before running the migration.
 
@@ -510,7 +510,7 @@ kubectl run mysql-restore-tmp -n legion-historic --image=mysql:5.7 --restart=Nev
   --env="MYSQL_ALLOW_EMPTY_PASSWORD=1" -- sleep 600
 # Copy the backup file into the pod, then:
 kubectl exec -n legion-historic mysql-restore-tmp -- \
-  mysql -h 10.196.174.4 -P 3306 -u svcselenium -p < backup.sql
+  mysql -h <prod-db-private-ip> -P 3306 -u <app-service-account> -p < backup.sql
 ```
 
 ### Production Deployment Order
