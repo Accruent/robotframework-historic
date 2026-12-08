@@ -106,7 +106,7 @@ Dependabot runs `pip` updates daily with no `groups` block (`.github/dependabot.
 - Dependabot-triggered workflows receive no repository Actions secrets by default (GitHub behaviour). A build-only PR job needs no ProGet secret.
 
 #### 6. CI — Jenkins `pipeline.groovy`
-- Stages: checkout, build `proget.accruentsystems.com/qe_docker/rfhistoric`, commented-out "Test image", then push `${BUILD_NUMBER}` and `latest` with credential `svcselenium`.
+- Stages: checkout, build `proget.accruentsystems.com/qe_docker/rfhistoric`, commented-out "Test image", then push `${BUILD_NUMBER}` and `latest` with credential `<app-service-account>`.
 - Registry path differs from GHA (`qe_docker/rfhistoric` vs `qe_docker/library/rfhistoric`). The repo does not show whether this pipeline is still active.
 
 #### 7. Image and Startup

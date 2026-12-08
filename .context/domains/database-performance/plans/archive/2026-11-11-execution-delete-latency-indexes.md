@@ -181,7 +181,7 @@ Write a separate addendum plan that moves child-row deletion to a background wor
 - [x] Verify the ingress/proxy timeout for `legion-historic` (ingress annotations, Azure front door, if any) and record the value. It must exceed 10 s.
   - `rfhistoric-ingress` has no timeout annotations. The `ingress-nginx/ingress-nginx-controller` ConfigMap sets `proxy-read-timeout=600` and `proxy-send-timeout=600`.
 - [x] Confirm Azure MySQL storage headroom of at least 2× the size of `TB_TEST` for `Famis360Full`. Confirm automated backups are current and point-in-time restore is available.
-  - `qa-rfhistoric-mysql` (Flexible Server 5.7): 64 GB with autogrow enabled. 11.0 GB used (16%). Backup retention is 12 days; the earliest restore point is 2026-10-30.
+  - `<prod-db-server>` (Flexible Server 5.7): 64 GB with autogrow enabled. 11.0 GB used (16%). Backup retention is 12 days; the earliest restore point is 2026-10-30.
 - [x] Agree a low-ingestion window with the ingestion owners. (Approved; ran 2026-11-11 ~21:10 UTC.)
   - Proposed window, from 30 days of `Execution_Date` data (UTC): Saturday or Sunday, 20:00–22:00 or 16:00–17:00. Busiest hours are 22:00 and 09:00–11:00.
 - [x] Run `--all --dry-run` against production (read-only) and record the inventory.
