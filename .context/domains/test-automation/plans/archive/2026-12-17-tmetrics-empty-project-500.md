@@ -3,8 +3,8 @@ date: 2026-12-17
 author: Neil Howell
 domain: test-automation
 jira: QE-7656
-research: .context/domains/test-automation/research/2026-12-17-tmetrics-empty-project-500.md
-status: in-progress
+research: .context/domains/test-automation/research/archive/2026-12-17-tmetrics-empty-project-500.md
+status: complete
 phases: 3
 ---
 
@@ -165,6 +165,6 @@ Follow `docs/RELEASE.md`. Production is AKS context `Legion-a6d6a7a`, namespace 
 - `kubectl` access to context `Legion-a6d6a7a` / namespace `legion-historic` for the release and rollback.
 
 ## References
-- Research: `.context/domains/test-automation/research/2026-12-17-tmetrics-empty-project-500.md`
+- Research: `.context/domains/test-automation/research/archive/2026-12-17-tmetrics-empty-project-500.md`
 - Sibling bug: QE-7657 (`/<db>/flaky`)
 - Origin suite: QE-7619 plan, `.context/domains/test-automation/plans/archive/2026-11-16-pytest-route-access-delete-coverage.md`
