@@ -4,7 +4,7 @@ author: Neil Howell
 domain: security
 jira: QE-7726
 research: .context/domains/security/research/2026-12-18-copilot-code-review.md
-status: draft
+status: complete
 phases: 4
 ---
 
@@ -146,10 +146,10 @@ Each file starts with YAML front matter that has `applyTo` and a one-line `descr
 - [x] Check that `PR Build Check / build-and-smoke` and the `CodeQL` checks pass: `gh pr checks`
   Expected: all `pass`.
 - [x] `gh auth switch -u Neil-Howell_fortive`
-- [ ] After merge: open a new PR (or a draft) and confirm the template fills in automatically.
+- [x] After merge: open a new PR (or a draft) and confirm the template fills in automatically.
 
 ### Success Criteria
-- [ ] The PR merges with green checks, and the next PR shows the template checkbox.
+- [x] The PR merges with green checks, and the next PR shows the template checkbox.
 
 ---
 
