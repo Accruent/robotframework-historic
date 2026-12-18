@@ -4,6 +4,7 @@ Robotframework-historic is a free, custom html report which provides historical 
 
 > MYSQL + Flask + Robotframework
 
+[![CodeQL](https://github.com/Accruent/robotframework-historic/actions/workflows/codeql.yml/badge.svg)](https://github.com/Accruent/robotframework-historic/actions/workflows/codeql.yml)
 ![PyPI version](https://badge.fury.io/py/robotframework-historic.svg)
 [![Downloads](https://pepy.tech/badge/robotframework-historic)](https://pepy.tech/project/robotframework-historic)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)

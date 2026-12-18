@@ -103,4 +103,5 @@ docker compose build rfhistoric && docker compose up -d rfhistoric
 - All route handlers are in `robotframework_historic/app.py`
 - Templates are in `robotframework_historic/templates/`
 - Schema migration scripts are in `scripts/` (no migration framework — manual execution required)
+- Code scanning uses the advanced-setup workflow `.github/workflows/codeql.yml` (Python + Actions); keep GitHub's CodeQL "default setup" disabled to avoid conflicts
 - Context/planning artifacts are in `.context/domains/{domain}/` — these are development artifacts and are not required at runtime
