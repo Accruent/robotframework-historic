@@ -82,6 +82,16 @@ UI state that cannot be verified via HTTP status codes alone:
 
 ---
 
+## Pre-PR Copilot Review (Required)
+
+- **Why:** automatic Copilot code review isn't available in the Accruent org (QE-7726).
+- **When:** before opening or updating any PR that changes `robotframework_historic/`, `scripts/`, or `.github/workflows/`.
+- **How:** VS Code Copilot Chat "Review changes" (Source Control → Copilot review) on the branch diff against `master`, **or** Copilot CLI `/review`. Both use the Accruent-Hub/Fortive license.
+- **Rules applied:** `.github/instructions/sql-parameterization.instructions.md`, `.github/instructions/lead-route-guards.instructions.md`, `.github/instructions/jinja-autoescape.instructions.md`.
+- **Findings:** fix them, or explain the dismissal in the PR description. Then tick the PR template checkbox.
+
+---
+
 ## Docker Compose (Local Development)
 
 ```
@@ -105,3 +115,4 @@ docker compose build rfhistoric && docker compose up -d rfhistoric
 - Schema migration scripts are in `scripts/` (no migration framework — manual execution required)
 - Code scanning uses the advanced-setup workflow `.github/workflows/codeql.yml` (Python + Actions); keep GitHub's CodeQL "default setup" disabled to avoid conflicts
 - Context/planning artifacts are in `.context/domains/{domain}/` — these are development artifacts and are not required at runtime
+- Path-scoped Copilot review rules live in `.github/instructions/` (see Pre-PR Copilot Review)
