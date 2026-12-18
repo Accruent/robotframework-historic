@@ -101,7 +101,7 @@ Each file starts with YAML front matter that has `applyTo` and a one-line `descr
   Expected: 3 matches, one per file.
 - [x] Check that each glob matches real files: `Get-ChildItem robotframework_historic\templates\*.html, robotframework_historic\app.py, scripts\*.py | Measure-Object`
   Expected: Count > 0.
-- [ ] Commit: `docs(QE-7726): add path-scoped Copilot review instructions`
+- [x] Commit: `docs(QE-7726): add path-scoped Copilot review instructions`
 
 ### Success Criteria
 #### Automated Verification
@@ -131,7 +131,7 @@ Each file starts with YAML front matter that has `applyTo` and a one-line `descr
 ### Steps
 - [x] `Select-String -Path .github\copilot-instructions.md -Pattern 'Pre-PR Copilot Review'`
   Expected: at least 1 match.
-- [ ] Commit: `docs(QE-7726): document pre-PR Copilot review and add PR template`
+- [x] Commit: `docs(QE-7726): document pre-PR Copilot review and add PR template`
 
 ### Success Criteria
 - [x] Acceptance criterion 2 (the manual review step is documented) is met.
@@ -141,11 +141,11 @@ Each file starts with YAML front matter that has `applyTo` and a one-line `descr
 ## Phase 4: Dogfood on the QE-7726 PR
 
 ### Steps
-- [ ] Run a local Copilot review of this branch using the new section. Record what it found in the PR description.
-- [ ] `gh auth switch -u neiljhowell`; push; `gh pr create --base master --fill-first`. Then edit the body in the browser so the template appears. (The template is read from the default branch, so on this first PR paste it in by hand.)
-- [ ] Check that `PR Build Check / build-and-smoke` and the `CodeQL` checks pass: `gh pr checks`
+- [x] Run a local Copilot review of this branch using the new section. Record what it found in the PR description.
+- [x] `gh auth switch -u neiljhowell`; push; `gh pr create --base master --fill-first`. Then edit the body in the browser so the template appears. (The template is read from the default branch, so on this first PR paste it in by hand.)
+- [x] Check that `PR Build Check / build-and-smoke` and the `CodeQL` checks pass: `gh pr checks`
   Expected: all `pass`.
-- [ ] `gh auth switch -u Neil-Howell_fortive`
+- [x] `gh auth switch -u Neil-Howell_fortive`
 - [ ] After merge: open a new PR (or a draft) and confirm the template fills in automatically.
 
 ### Success Criteria
