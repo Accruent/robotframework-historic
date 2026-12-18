@@ -3,7 +3,7 @@ date: 2026-12-18
 author: Neil Howell
 domain: security
 jira: QE-7726
-research: .context/domains/security/research/2026-12-18-copilot-code-review.md
+research: .context/domains/security/research/archive/2026-12-18-copilot-code-review.md
 status: complete
 phases: 4
 ---
@@ -176,6 +176,6 @@ Each file starts with YAML front matter that has `applyTo` and a one-line `descr
 - A VS Code Copilot Chat or Copilot CLI license (Fortive) for local reviews.
 
 ## References
-- Research: `.context/domains/security/research/2026-12-18-copilot-code-review.md`
+- Research: `.context/domains/security/research/archive/2026-12-18-copilot-code-review.md`
 - Prior plan format: `.context/domains/security/plans/archive/2026-12-18-secret-scanning-codeql-enablement.md`
 - Related: QE-7681 (CRAB, closed as not viable for Accruent org), QE-7724 (SQL formatting inventory)
