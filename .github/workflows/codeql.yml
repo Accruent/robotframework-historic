@@ -30,7 +30,6 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-          queries: default
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v4
