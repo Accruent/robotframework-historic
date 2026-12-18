@@ -107,7 +107,7 @@ Each file starts with YAML front matter that has `applyTo` and a one-line `descr
 #### Automated Verification
 - [x] The three files exist, and each has `applyTo` and `description` front matter.
 #### Manual Verification
-- [ ] In VS Code, open `app.py`, then open Copilot Chat → References. The SQL and guard instruction files are listed as applied.
+- [x] In VS Code, open `app.py`, then open Copilot Chat → References. The SQL and guard instruction files are listed as applied. (Verified 2026-12-18: all three rule files matched app.py. Agent chats load only names and descriptions, so the review prompt now says to read the files.)
 
 ---
 

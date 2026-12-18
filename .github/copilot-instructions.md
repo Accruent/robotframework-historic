@@ -86,7 +86,7 @@ UI state that cannot be verified via HTTP status codes alone:
 
 - **Why:** automatic Copilot code review isn't available in the Accruent org (QE-7726).
 - **When:** before opening or updating any PR that changes `robotframework_historic/`, `scripts/`, or `.github/workflows/`.
-- **How:** VS Code Copilot Chat "Review changes" (Source Control → Copilot review) on the branch diff against `master`, **or** Copilot CLI `/review`. Both use the Accruent-Hub/Fortive license.
+- **How:** VS Code Copilot Chat "Review changes" (Source Control → Copilot review) on the branch diff against `master`, **or** Copilot CLI `/review`. Both use the Accruent-Hub/Fortive license. Agent chats only see rule-file names and descriptions, so start the prompt with: "Read every `.github/instructions/*.instructions.md` file that matches the changed files, and apply its Flag/Accept rules."
 - **Rules applied:** `.github/instructions/sql-parameterization.instructions.md`, `.github/instructions/lead-route-guards.instructions.md`, `.github/instructions/jinja-autoescape.instructions.md`.
 - **Findings:** fix them, or explain the dismissal in the PR description. Then tick the PR template checkbox.
 
