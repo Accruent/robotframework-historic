@@ -55,7 +55,7 @@ Robotframework-historic is a free, custom html report which provides historical 
 
 ## Requirements
 
- - Python 3.7 or above
+ - Python 3.11 or above
  - MySQL DB
 
 ---

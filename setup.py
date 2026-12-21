@@ -27,6 +27,7 @@ setup(
     packages=find_packages(),
     include_package_data=True,
     zip_safe=False,
+    python_requires=">=3.11",
     install_requires=REQUIREMENTS,
     entry_points={
         "console_scripts": [
