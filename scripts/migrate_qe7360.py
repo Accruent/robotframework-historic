@@ -41,9 +41,9 @@ CREATE TABLE IF NOT EXISTS TB_DELETION_LOG (
 
 def parse_args():
     parser = argparse.ArgumentParser(description="QE-7360 schema migration")
-    parser.add_argument("--host",     default="localhost")
-    parser.add_argument("--port",     type=int, default=3306)
-    parser.add_argument("--user",     default="root")
+    parser.add_argument("--host", default="localhost")
+    parser.add_argument("--port", type=int, default=3306)
+    parser.add_argument("--user", default="root")
     parser.add_argument("--password", default="password")
     return parser.parse_args()
 
@@ -54,7 +54,7 @@ def get_connection(args):
         port=args.port,
         user=args.user,
         passwd=args.password,
-        charset='utf8',
+        charset="utf8",
     )
 
 
@@ -93,7 +93,9 @@ def add_deletion_log_tables(cursor):
     projects = [row[0] for row in cursor.fetchall()]
 
     if not projects:
-        print("  [WARN] No projects found in robothistoric.TB_PROJECT — nothing to migrate")
+        print(
+            "  [WARN] No projects found in robothistoric.TB_PROJECT — nothing to migrate"
+        )
         return
 
     for project in projects:

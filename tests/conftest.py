@@ -107,8 +107,7 @@ def throwaway_db(lead, db_conn):
         assert (
             count(
                 db_conn,
-                "SELECT COUNT(*) FROM information_schema.SCHEMATA "
-                "WHERE SCHEMA_NAME=%s",
+                "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=%s",
                 (name,),
             )
             == 1
@@ -116,8 +115,7 @@ def throwaway_db(lead, db_conn):
         assert (
             count(
                 db_conn,
-                "SELECT COUNT(*) FROM information_schema.TABLES "
-                "WHERE TABLE_SCHEMA=%s",
+                "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s",
                 (name,),
             )
             == 4

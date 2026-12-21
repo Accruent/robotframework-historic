@@ -115,8 +115,7 @@ def test_db_error_returns_500_and_rolls_back(lead, throwaway_db, db_conn):
             assert (
                 count(
                     db_conn,
-                    f"SELECT COUNT(*) FROM `{throwaway_db}`.{t} "
-                    "WHERE Execution_Id=1",
+                    f"SELECT COUNT(*) FROM `{throwaway_db}`.{t} WHERE Execution_Id=1",
                 )
                 == rows_before[t]
             )
