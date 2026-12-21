@@ -140,6 +140,15 @@ The repo is mounted into the container, so local code edits are picked up withou
 
 Tests leave the seed DBs unchanged; destructive tests use throwaway `pytest_<hex>` databases. The same suite runs in the `build-and-smoke` PR check.
 
+### Lint
+
+Python code is formatted and linted with [ruff](https://docs.astral.sh/ruff/) `0.17.8` (config in `pyproject.toml`). The `lint` PR check runs:
+
+```bash
+ruff format --check .
+ruff check .
+```
+
 ---
 
 ## How to use in project

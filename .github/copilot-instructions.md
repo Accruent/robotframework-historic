@@ -116,3 +116,4 @@ docker compose build rfhistoric && docker compose up -d rfhistoric
 - Code scanning uses the advanced-setup workflow `.github/workflows/codeql.yml` (Python + Actions); keep GitHub's CodeQL "default setup" disabled to avoid conflicts
 - Context/planning artifacts are in `.context/domains/{domain}/` — these are development artifacts and are not required at runtime
 - Path-scoped Copilot review rules live in `.github/instructions/` (see Pre-PR Copilot Review)
+- Lint and format Python with ruff `0.17.8` (config in `pyproject.toml`); enforced by the `lint` job in `.github/workflows/pr-build.yml`
