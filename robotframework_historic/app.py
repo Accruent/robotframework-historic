@@ -1,13 +1,12 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from flask_mysqldb import MySQL, MySQLdb
 import bcrypt
-import random
+import secrets
 import string
 import pytz
 import datetime
 import logging
 import time
-import config
 from .args import parse_options
 
 app = Flask(__name__, template_folder="templates")
@@ -43,9 +42,9 @@ def delete_db(db):
     if session.get("role") != "lead":
         return "Forbidden", 403
     cursor = mysql.connection.cursor()
-    cursor.execute("DROP DATABASE %s;" % db)
+    cursor.execute("DROP DATABASE %s;" % db)  # noqa: UP031 -- SQL identifier; query text unchanged
     # use_db(cursor, "robothistoric")
-    cursor.execute("DELETE FROM robothistoric.TB_PROJECT WHERE Project_Name='%s';" % db)
+    cursor.execute("DELETE FROM robothistoric.TB_PROJECT WHERE Project_Name='%s';" % db)  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
     mysql.connection.commit()
     return redirect(url_for("index"))
 
@@ -126,10 +125,10 @@ def add_db():
 
         try:
             # create new database for project
-            cursor.execute("Create DATABASE %s;" % db_name)
+            cursor.execute("Create DATABASE %s;" % db_name)  # noqa: UP031 -- SQL identifier; query text unchanged
             # update created database info in robothistoric.TB_PROJECT table
             cursor.execute(
-                "INSERT INTO robothistoric.TB_PROJECT ( Project_Id, Project_Name, "
+                "INSERT INTO robothistoric.TB_PROJECT ( Project_Id, Project_Name, "  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
                 "Project_Desc, Project_Image, Created_Date, Last_Updated, "
                 "Total_Executions, Recent_Pass_Perc, Overall_Pass_Perc) VALUES "
                 "(0, '%s', '%s', '%s', NOW(), NOW(), 0, 0, 0);"
@@ -180,9 +179,7 @@ def add_db():
             mysql.connection.commit()
         except Exception as e:
             print(str(e))
-
-        finally:
-            return redirect(url_for("index"))
+        return redirect(url_for("index"))
     else:
         return render_template("newdb.html")
 
@@ -341,12 +338,10 @@ def delete_eid(db, eid):
 
         try:
             if data[0][0] > 0:
-                recent_pass_perf = float(
-                    "{0:.2f}".format((data[0][0] / data[0][1] * 100))
-                )
+                recent_pass_perf = float(f"{data[0][0] / data[0][1] * 100:.2f}")
             else:
                 recent_pass_perf = 0
-        except:
+        except Exception:
             recent_pass_perf = 0
 
         cursor.execute(
@@ -390,7 +385,7 @@ def tmetrics(db):
         textField = request.form["textField"]
         rowField = request.form["rowField"]
         cursor.execute(
-            "Update TB_TEST SET Test_Comment='%s' WHERE Test_Id=%s;"
+            "Update TB_TEST SET Test_Comment='%s' WHERE Test_Id=%s;"  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
             % (str(textField), str(rowField))
         )
         mysql.connection.commit()
@@ -403,7 +398,7 @@ def tmetrics(db):
     if data is None:
         return render_template("tmetrics.html", data=(), db_name=db)
     # Get testcase results of execution id (typically last executed)
-    cursor.execute("SELECT * from TB_TEST WHERE Execution_Id=%s;" % data)
+    cursor.execute("SELECT * from TB_TEST WHERE Execution_Id=%s;" % data)  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
     data = cursor.fetchall()
     return render_template("tmetrics.html", data=data, db_name=db)
 
@@ -413,19 +408,19 @@ def metrics(db, eid):
     cursor = mysql.connection.cursor()
     use_db(cursor, db)
     # Get testcase results of execution id
-    cursor.execute("SELECT * from TB_TEST WHERE Execution_Id=%s;" % eid)
+    cursor.execute("SELECT * from TB_TEST WHERE Execution_Id=%s;" % eid)  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
     test_data = cursor.fetchall()
     # get suite results of execution id
-    cursor.execute("SELECT * from TB_SUITE WHERE Execution_Id=%s;" % eid)
+    cursor.execute("SELECT * from TB_SUITE WHERE Execution_Id=%s;" % eid)  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
     suite_data = cursor.fetchall()
     # get project image
     cursor.execute(
-        "SELECT Project_Image from robothistoric.TB_PROJECT WHERE Project_Name='%s';"
+        "SELECT Project_Image from robothistoric.TB_PROJECT WHERE Project_Name='%s';"  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
         % db
     )
     project_image = cursor.fetchall()
     # get execution info
-    cursor.execute("SELECT * from TB_EXECUTION WHERE Execution_Id=%s;" % eid)
+    cursor.execute("SELECT * from TB_EXECUTION WHERE Execution_Id=%s;" % eid)  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
     exe_data = cursor.fetchall()
     return render_template(
         "metrics.html",
@@ -444,13 +439,13 @@ def eid_tmetrics(db, eid):
         textField = request.form["textField"]
         rowField = request.form["rowField"]
         cursor.execute(
-            "Update TB_TEST SET Test_Comment='%s' WHERE Test_Id=%s;"
+            "Update TB_TEST SET Test_Comment='%s' WHERE Test_Id=%s;"  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
             % (str(textField), str(rowField))
         )
         mysql.connection.commit()
 
     # Get testcase results of execution id (typically last executed)
-    cursor.execute("SELECT * from TB_TEST WHERE Execution_Id=%s;" % eid)
+    cursor.execute("SELECT * from TB_TEST WHERE Execution_Id=%s;" % eid)  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
     data = cursor.fetchall()
     return render_template("eidtmetrics.html", data=data, db_name=db)
 
@@ -463,14 +458,14 @@ def eid_failures(db, eid):
         textField = request.form["textField"]
         rowField = request.form["rowField"]
         cursor.execute(
-            "Update TB_TEST SET Test_Comment='%s' WHERE Test_Id=%s;"
+            "Update TB_TEST SET Test_Comment='%s' WHERE Test_Id=%s;"  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
             % (str(textField), str(rowField))
         )
         mysql.connection.commit()
 
     # Get testcase results of execution id (typically last executed)
     cursor.execute(
-        "SELECT * from TB_TEST WHERE Execution_Id=%s and Test_Status='FAIL';" % eid
+        "SELECT * from TB_TEST WHERE Execution_Id=%s and Test_Status='FAIL';" % eid  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
     )
     data = cursor.fetchall()
     return render_template("failures.html", data=data, db_name=db)
@@ -483,7 +478,7 @@ def search(db):
         cursor = mysql.connection.cursor()
         use_db(cursor, db)
         cursor.execute(
-            "SELECT * from TB_TEST WHERE Test_Name LIKE '%{name}%' OR Test_Status LIKE '%{name}%' OR Execution_Id LIKE '%{name}%' ORDER BY Execution_Id DESC LIMIT 10000;".format(
+            "SELECT * from TB_TEST WHERE Test_Name LIKE '%{name}%' OR Test_Status LIKE '%{name}%' OR Execution_Id LIKE '%{name}%' ORDER BY Execution_Id DESC LIMIT 10000;".format(  # noqa: S608, UP032 -- legacy query; parameterization out of scope for lint-only change
                 name=search
             )
         )
@@ -506,7 +501,7 @@ def flaky(db):
     cursor.execute("SELECT COUNT(Execution_Id) from TB_EXECUTION;")
     lastID = cursor.fetchall()
     sql_query = (
-        "SELECT Execution_Id, Test_Name, Test_Status from TB_TEST WHERE Execution_Id >= %s ORDER BY Execution_Id DESC;"
+        "SELECT Execution_Id, Test_Name, Test_Status from TB_TEST WHERE Execution_Id >= %s ORDER BY Execution_Id DESC;"  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
         % (str(last_five[0][0]))
     )
     one = int(lastID[0][0])
@@ -542,13 +537,13 @@ def compare(db):
         use_db(cursor, db)
         # fetch first eid tets results
         cursor.execute(
-            "SELECT Execution_Id, Test_Name, Test_Status, Test_Time, Test_Error from TB_TEST WHERE Execution_Id=%s;"
+            "SELECT Execution_Id, Test_Name, Test_Status, Test_Time, Test_Error from TB_TEST WHERE Execution_Id=%s;"  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
             % eid_one
         )
         first_data = cursor.fetchall()
         # fetch second eid test results
         cursor.execute(
-            "SELECT Execution_Id, Test_Name, Test_Status, Test_Time, Test_Error from TB_TEST WHERE Execution_Id=%s;"
+            "SELECT Execution_Id, Test_Name, Test_Status, Test_Time, Test_Error from TB_TEST WHERE Execution_Id=%s;"  # noqa: S608, UP031 -- legacy query; parameterization out of scope for lint-only change
             % eid_two
         )
         second_data = cursor.fetchall()
@@ -563,7 +558,7 @@ def compare(db):
 
 
 def use_db(cursor, db_name):
-    cursor.execute("USE %s;" % db_name)
+    cursor.execute("USE %s;" % db_name)  # noqa: UP031 -- SQL identifier; query text unchanged
 
 
 def sort_tests(data_list):
@@ -584,7 +579,7 @@ def convert_utc_to_cst(items):
         this_list = []
         for itemb in item_list:
             if isinstance(itemb, datetime.datetime):
-                itemb = itemb.replace(tzinfo=datetime.timezone.utc)
+                itemb = itemb.replace(tzinfo=datetime.UTC)
                 conv_date = itemb.astimezone(CENTRAL)
                 this_list.append(conv_date)
             else:
@@ -606,7 +601,7 @@ def main():
     app.config["auth_plugin"] = "mysql_native_password"
 
     letters = string.ascii_letters + string.digits
-    salt = "".join(random.choice(letters) for i in range(12))
+    salt = "".join(secrets.choice(letters) for i in range(12))
     app.secret_key = salt
 
     app.run(host=args.apphost)

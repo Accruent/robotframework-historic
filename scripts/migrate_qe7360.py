@@ -99,19 +99,19 @@ def add_deletion_log_tables(cursor):
         return
 
     for project in projects:
-        cursor.execute("USE `%s`" % project)
+        cursor.execute("USE `%s`" % project)  # noqa: UP031 -- SQL identifier; query text unchanged
         cursor.execute(TB_DELETION_LOG_DDL)
-        print("  [OK] TB_DELETION_LOG ready in project db: %s" % project)
+        print(f"  [OK] TB_DELETION_LOG ready in project db: {project}")
 
 
 def main():
     args = parse_args()
-    print("Connecting to MySQL at %s:%d as %s ..." % (args.host, args.port, args.user))
+    print(f"Connecting to MySQL at {args.host}:{args.port:d} as {args.user} ...")
 
     try:
         conn = get_connection(args)
     except MySQLdb.Error as exc:
-        print("ERROR: Could not connect to MySQL: %s" % exc)
+        print(f"ERROR: Could not connect to MySQL: {exc}")
         sys.exit(1)
 
     cursor = conn.cursor()
@@ -133,7 +133,7 @@ def main():
 
     except MySQLdb.Error as exc:
         conn.rollback()
-        print("ERROR: %s" % exc)
+        print(f"ERROR: {exc}")
         sys.exit(1)
 
     finally:

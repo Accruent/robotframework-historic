@@ -40,7 +40,7 @@ def parse_options():
         "-a",
         "--apphost",
         dest="apphost",
-        default="0.0.0.0",
+        default="0.0.0.0",  # noqa: S104 -- container must listen on all interfaces
         help="Flask app host address",
     )
 

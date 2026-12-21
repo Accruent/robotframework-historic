@@ -1,7 +1,7 @@
 from setuptools import find_packages, setup
 import version
 
-with open("README.md", "r") as fh:
+with open("README.md") as fh:
     LONG_DESCRIPTION = fh.read()
     print(LONG_DESCRIPTION)
 
