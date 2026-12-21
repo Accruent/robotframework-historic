@@ -579,7 +579,7 @@ def convert_utc_to_cst(items):
         this_list = []
         for itemb in item_list:
             if isinstance(itemb, datetime.datetime):
-                itemb = itemb.replace(tzinfo=datetime.UTC)
+                itemb = itemb.replace(tzinfo=datetime.timezone.utc)  # noqa: UP017 -- keep Python <3.11 support
                 conv_date = itemb.astimezone(CENTRAL)
                 this_list.append(conv_date)
             else:
