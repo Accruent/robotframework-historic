@@ -115,5 +115,6 @@ docker compose build rfhistoric && docker compose up -d rfhistoric
 - Schema migration scripts are in `scripts/` (no migration framework — manual execution required)
 - Code scanning uses the advanced-setup workflow `.github/workflows/codeql.yml` (Python + Actions); keep GitHub's CodeQL "default setup" disabled to avoid conflicts
 - Context/planning artifacts are in `.context/domains/{domain}/` — these are development artifacts and are not required at runtime
+- Plans end at "PR opened and checks pass." Don't include steps or success criteria that happen after the plan is complete, such as merging the PR or moving the Jira ticket to Done. The plan is archived inside the final PR, and that PR must merge before the ticket can close, so post-merge steps would be a circular dependency.
 - Path-scoped Copilot review rules live in `.github/instructions/` (see Pre-PR Copilot Review)
 - Lint and format Python with ruff `0.17.8` (config in `pyproject.toml`); enforced by the `lint` job in `.github/workflows/pr-build.yml`. Run it locally at the pinned version (`uvx ruff@0.17.8 check .` / `uvx ruff@0.17.8 format --check .`); older global ruff versions report false format diffs

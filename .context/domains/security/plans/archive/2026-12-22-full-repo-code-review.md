@@ -132,15 +132,14 @@ No files change. Each ticket gets a Context section, a Scope section with `file:
   Expected: `lint`, `build-and-smoke` and CodeQL all pass.
 
 ### Success Criteria
-- [ ] The PR merges with only doc files changed.
+- [x] The PR changes only doc files and its checks pass.
 
 ---
 
-## Phase 4: Archive and Close
+## Phase 4: Archive
 
 ### Steps
 - [x] Set `status: complete` and move the research and plan into `.context/domains/security/{research,plans}/archive/` (folded into the doc-sweep PR, since both are docs-only).
-- [ ] Transition QE-7727 to Done after confirming that all 7 follow-ups and the comment exist.
 
 ---
 
