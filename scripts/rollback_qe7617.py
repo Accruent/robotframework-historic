@@ -37,27 +37,27 @@ def index_exists(cursor, db, table, name):
 
 
 def drop_index(cursor, db, table, name, dry_run):
-    sql = "ALTER TABLE %s.%s DROP INDEX %s, ALGORITHM=INPLACE, LOCK=NONE" % (
+    sql = "ALTER TABLE %s.%s DROP INDEX %s, ALGORITHM=INPLACE, LOCK=NONE" % (  # noqa: UP031 -- SQL identifier; query text unchanged
         quote_ident(db),
         quote_ident(table),
         quote_ident(name),
     )
     if dry_run:
-        print("  [DRY-RUN] drop %s.%s %s" % (db, table, name))
+        print(f"  [DRY-RUN] drop {db}.{table} {name}")
         return
     start = time.monotonic()
     cursor.execute(sql)
     elapsed = time.monotonic() - start
-    print("  [OK] dropped %s.%s %s (%.1fs)" % (db, table, name, elapsed))
+    print(f"  [OK] dropped {db}.{table} {name} ({elapsed:.1f}s)")
 
 
 def main():
     args = parse_args("QE-7617 Execution_Id index rollback")
-    print("Connecting to MySQL at %s:%d as %s ..." % (args.host, args.port, args.user))
+    print(f"Connecting to MySQL at {args.host}:{args.port:d} as {args.user} ...")
     try:
         conn = get_connection(args)
     except MySQLdb.Error as exc:
-        print("ERROR: Could not connect to MySQL: %s" % exc)
+        print(f"ERROR: Could not connect to MySQL: {exc}")
         sys.exit(1)
 
     cursor = conn.cursor()
@@ -66,7 +66,7 @@ def main():
         projects, counts["warn"] = list_projects(cursor, args.db)
         for db in projects:
             if not db_exists(cursor, db):
-                print("  [WARN] %s: database does not exist" % db)
+                print(f"  [WARN] {db}: database does not exist")
                 counts["warn"] += 1
                 continue
             try:
@@ -75,16 +75,18 @@ def main():
                         drop_index(cursor, db, table, name, args.dry_run)
                         counts["ok"] += 1
                     else:
-                        print("  [SKIP] %s.%s %s not present" % (db, table, name))
+                        print(f"  [SKIP] {db}.{table} {name} not present")
                         counts["skip"] += 1
             except MySQLdb.Error as exc:
-                print("  [ERROR] %s: %s" % (db, exc))
+                print(f"  [ERROR] {db}: {exc}")
                 counts["error"] += 1
     finally:
         cursor.close()
         conn.close()
 
-    print("ok=%(ok)d skip=%(skip)d warn=%(warn)d error=%(error)d" % counts)
+    print(
+        f"ok={counts['ok']:d} skip={counts['skip']:d} warn={counts['warn']:d} error={counts['error']:d}"
+    )
     sys.exit(1 if counts["error"] else 0)
 
 

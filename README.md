@@ -55,7 +55,7 @@ Robotframework-historic is a free, custom html report which provides historical 
 
 ## Requirements
 
- - Python 3.7 or above
+ - Python 3.11 or above
  - MySQL DB
 
 ---
@@ -139,6 +139,15 @@ Run every command from the root of your working copy (the clone or worktree you 
 The repo is mounted into the container, so local code edits are picked up without rebuilding. Rebuild with `docker compose --profile test build tests` only after changing `requirements.txt` or `requirements-test.txt`.
 
 Tests leave the seed DBs unchanged; destructive tests use throwaway `pytest_<hex>` databases. The same suite runs in the `build-and-smoke` PR check.
+
+### Lint
+
+Python code is formatted and linted with [ruff](https://docs.astral.sh/ruff/) `0.17.8` (config in `pyproject.toml`). The `lint` PR check runs:
+
+```bash
+ruff format --check .
+ruff check .
+```
 
 ---
 

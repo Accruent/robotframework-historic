@@ -23,9 +23,9 @@ import MySQLdb
 
 def parse_args():
     parser = argparse.ArgumentParser(description="QE-7360 schema rollback")
-    parser.add_argument("--host",     default="localhost")
-    parser.add_argument("--port",     type=int, default=3306)
-    parser.add_argument("--user",     default="root")
+    parser.add_argument("--host", default="localhost")
+    parser.add_argument("--port", type=int, default=3306)
+    parser.add_argument("--user", default="root")
     parser.add_argument("--password", default="password")
     return parser.parse_args()
 
@@ -36,7 +36,7 @@ def get_connection(args):
         port=args.port,
         user=args.user,
         passwd=args.password,
-        charset='utf8',
+        charset="utf8",
     )
 
 
@@ -60,23 +60,25 @@ def drop_deletion_log_tables(cursor):
     projects = [row[0] for row in cursor.fetchall()]
 
     if not projects:
-        print("  [WARN] No projects found in robothistoric.TB_PROJECT — nothing to roll back")
+        print(
+            "  [WARN] No projects found in robothistoric.TB_PROJECT — nothing to roll back"
+        )
         return
 
     for project in projects:
-        cursor.execute("USE `%s`" % project)
+        cursor.execute("USE `%s`" % project)  # noqa: UP031 -- SQL identifier; query text unchanged
         cursor.execute("DROP TABLE IF EXISTS TB_DELETION_LOG")
-        print("  [OK] Dropped TB_DELETION_LOG from project db: %s" % project)
+        print(f"  [OK] Dropped TB_DELETION_LOG from project db: {project}")
 
 
 def main():
     args = parse_args()
-    print("Connecting to MySQL at %s:%d as %s ..." % (args.host, args.port, args.user))
+    print(f"Connecting to MySQL at {args.host}:{args.port:d} as {args.user} ...")
 
     try:
         conn = get_connection(args)
     except MySQLdb.Error as exc:
-        print("ERROR: Could not connect to MySQL: %s" % exc)
+        print(f"ERROR: Could not connect to MySQL: {exc}")
         sys.exit(1)
 
     cursor = conn.cursor()
@@ -95,7 +97,7 @@ def main():
 
     except MySQLdb.Error as exc:
         conn.rollback()
-        print("\nERROR: %s" % exc)
+        print(f"\nERROR: {exc}")
         print("Rollback aborted — database left in its pre-rollback state.")
         sys.exit(1)
 

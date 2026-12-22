@@ -59,7 +59,7 @@ def test_lead_delete_project(lead, throwaway_db, db_conn):
     assert (
         count(
             db_conn,
-            "SELECT COUNT(*) FROM information_schema.SCHEMATA " "WHERE SCHEMA_NAME=%s",
+            "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=%s",
             (throwaway_db,),
         )
         == 0
@@ -67,7 +67,7 @@ def test_lead_delete_project(lead, throwaway_db, db_conn):
     assert (
         count(
             db_conn,
-            "SELECT COUNT(*) FROM robothistoric.TB_PROJECT " "WHERE Project_Name=%s",
+            "SELECT COUNT(*) FROM robothistoric.TB_PROJECT WHERE Project_Name=%s",
             (throwaway_db,),
         )
         == 0

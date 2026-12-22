@@ -51,7 +51,7 @@ def get_connection(args):
 
 
 def quote_ident(name):
-    return "`%s`" % name.replace("`", "``")
+    return "`%s`" % name.replace("`", "``")  # noqa: UP031 -- SQL identifier; query text unchanged
 
 
 def list_projects(cursor, selected):
@@ -63,7 +63,7 @@ def list_projects(cursor, selected):
     warns = 0
     for name in selected:
         if name not in registered:
-            print("  [WARN] %s: not registered in robothistoric.TB_PROJECT" % name)
+            print(f"  [WARN] {name}: not registered in robothistoric.TB_PROJECT")
             warns += 1
     return [p for p in registered if p in selected], warns
 
@@ -97,29 +97,29 @@ def print_inventory(cursor, db):
         (db,),
     )
     for table, rows, size_mb in cursor.fetchall():
-        print("  [INFO] %s.%s rows~%s size=%sMB" % (db, table, rows, size_mb))
+        print(f"  [INFO] {db}.{table} rows~{rows} size={size_mb}MB")
 
 
 def add_index(cursor, db, table, name, dry_run):
     sql = (
-        "ALTER TABLE %s.%s ADD INDEX %s (Execution_Id), ALGORITHM=INPLACE, LOCK=NONE"
+        "ALTER TABLE %s.%s ADD INDEX %s (Execution_Id), ALGORITHM=INPLACE, LOCK=NONE"  # noqa: UP031 -- SQL identifier; query text unchanged
         % (quote_ident(db), quote_ident(table), quote_ident(name))
     )
     if dry_run:
-        print("  [DRY-RUN] %s.%s %s" % (db, table, name))
+        print(f"  [DRY-RUN] {db}.{table} {name}")
         return
     start = time.monotonic()
     cursor.execute(sql)
-    print("  [OK] %s.%s %s (%.1fs)" % (db, table, name, time.monotonic() - start))
+    print(f"  [OK] {db}.{table} {name} ({time.monotonic() - start:.1f}s)")
 
 
 def main():
     args = parse_args("QE-7617 Execution_Id index migration")
-    print("Connecting to MySQL at %s:%d as %s ..." % (args.host, args.port, args.user))
+    print(f"Connecting to MySQL at {args.host}:{args.port:d} as {args.user} ...")
     try:
         conn = get_connection(args)
     except MySQLdb.Error as exc:
-        print("ERROR: Could not connect to MySQL: %s" % exc)
+        print(f"ERROR: Could not connect to MySQL: {exc}")
         sys.exit(1)
 
     cursor = conn.cursor()
@@ -128,7 +128,7 @@ def main():
         projects, counts["warn"] = list_projects(cursor, args.db)
         for db in projects:
             if not db_exists(cursor, db):
-                print("  [WARN] %s: database does not exist" % db)
+                print(f"  [WARN] {db}: database does not exist")
                 counts["warn"] += 1
                 continue
             try:
@@ -136,21 +136,21 @@ def main():
                 for table, name in INDEXES:
                     existing = has_leading_execution_id_index(cursor, db, table)
                     if existing:
-                        print(
-                            "  [SKIP] %s.%s existing index %s" % (db, table, existing)
-                        )
+                        print(f"  [SKIP] {db}.{table} existing index {existing}")
                         counts["skip"] += 1
                     else:
                         add_index(cursor, db, table, name, args.dry_run)
                         counts["ok"] += 1
             except MySQLdb.Error as exc:
-                print("  [ERROR] %s: %s" % (db, exc))
+                print(f"  [ERROR] {db}: {exc}")
                 counts["error"] += 1
     finally:
         cursor.close()
         conn.close()
 
-    print("ok=%(ok)d skip=%(skip)d warn=%(warn)d error=%(error)d" % counts)
+    print(
+        f"ok={counts['ok']:d} skip={counts['skip']:d} warn={counts['warn']:d} error={counts['error']:d}"
+    )
     sys.exit(1 if counts["error"] else 0)
 
 

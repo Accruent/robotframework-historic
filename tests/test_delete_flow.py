@@ -62,9 +62,7 @@ def test_lead_delete_removes_rows_and_audits(lead, throwaway_db, db_conn):
     _, total2, passed2, _ = SEED_EXECUTIONS[1]
     row = project_row(db_conn, throwaway_db)
     assert row["Total_Executions"] == 1
-    assert float(row["Recent_Pass_Perc"]) == float(
-        "{0:.2f}".format(passed2 / total2 * 100)
-    )
+    assert float(row["Recent_Pass_Perc"]) == float(f"{passed2 / total2 * 100:.2f}")
 
 
 def test_repeat_delete_is_noop(lead, throwaway_db, db_conn):
@@ -115,8 +113,7 @@ def test_db_error_returns_500_and_rolls_back(lead, throwaway_db, db_conn):
             assert (
                 count(
                     db_conn,
-                    f"SELECT COUNT(*) FROM `{throwaway_db}`.{t} "
-                    "WHERE Execution_Id=1",
+                    f"SELECT COUNT(*) FROM `{throwaway_db}`.{t} WHERE Execution_Id=1",
                 )
                 == rows_before[t]
             )
