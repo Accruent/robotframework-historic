@@ -57,13 +57,13 @@ Dependabot runs `pip` updates daily with no `groups` block (`.github/dependabot.
 - The open PRs target versions that are already behind PyPI. Dependabot has not refreshed them since they were created.
 - Cause (confirmed by repo owner): GitHub auto-paused Dependabot version updates because of inactivity (no Dependabot PRs merged since #151). It needs to be resumed in repo settings, and new PRs then need regular merging to keep it active.
 
-#### 1e. Production Deployment (kubectl, context `Legion-a6d6a7a`, read-only)
-- Namespace `legion-historic`: `rfhistoric-depl`, `historic-phpmyadmin-depl`, `owaspzaphistoric-depl`.
-- `rfhistoric-depl` image `proget.accruentsystems.com/qe_docker/library/rfhistoric:latest`. Running digest is `sha256:977709c9e1f8dea971f1e0242b06aecbc6dc7c24be7ac78456bae52cf671daec`.
+#### 1e. Production Deployment (kubectl, context `<aks-context>`, read-only)
+- Namespace `<namespace>`: `rfhistoric-depl`, `historic-phpmyadmin-depl`, `owaspzaphistoric-depl`.
+- `rfhistoric-depl` image `<registry>/qe_docker/library/rfhistoric:latest`. Running digest is `sha256:<digest>`.
 - `imagePullPolicy: Always`, strategy `RollingUpdate`, revision 11. The last restart was `kubectl.kubernetes.io/restartedAt: 2026-11-12T07:57:21-06:00`, so deploys are `kubectl rollout restart` pulling `:latest`.
 - No deploy manifests exist in this repo. Per Confluence "rfhistoric Documentation" (QA space, page 1336247055), AKS config lives in Bitbucket `accruent/ops_azure_ansible_k8` at `sub_qa_automation/deployments/rfhistoric.yaml`, and ProGet pull access is in `sub_qa_automation/config-cluster.yaml`.
 - The Confluence page records the Rancher-era manual setup (`docker build`, upload to ProGet). It does not mention Jenkins or `pipeline.groovy`. The groovy file appears to be a leftover from that pre-GHA era: its image path `qe_docker/rfhistoric` is not the one production pulls.
-- Merging to master pushes `:latest` through GHA, but nothing in the repo or the deployment triggers a rollout. Current practice (confirmed by repo owner): delete the active `rfhistoric-depl-*` pod after a new image is published. The ReplicaSet recreates it and `imagePullPolicy: Always` pulls the new `:latest`. `kubectl rollout restart deploy/rfhistoric-depl -n legion-historic` is the equivalent rolling form, and the 2026-11-12 `restartedAt` annotation shows it has also been used.
+- Merging to master pushes `:latest` through GHA, but nothing in the repo or the deployment triggers a rollout. Current practice (confirmed by repo owner): delete the active `rfhistoric-depl-*` pod after a new image is published. The ReplicaSet recreates it and `imagePullPolicy: Always` pulls the new `:latest`. `kubectl rollout restart deploy/rfhistoric-depl -n <namespace>` is the equivalent rolling form, and the 2026-11-12 `restartedAt` annotation shows it has also been used.
 - The deployment tracks `:latest`, so `kubectl rollout undo` returns to the same `:latest` tag and does not restore the previous image. Rollback means pointing the deployment at a specific `:<VERSION>` tag or digest (`kubectl set image`) or re-tagging `latest` in ProGet.
 
 #### 1f. Linked Test Ticket — QE-7619 (Ready)
@@ -100,13 +100,13 @@ Dependabot runs `pip` updates daily with no `groups` block (`.github/dependabot.
   - `:13-14` `permissions: contents: read`.
   - `:33-37` reads `VERSION` from `version.py`.
   - `:39-44` ProGet login with `secrets.PROGET_USERNAME`/`PROGET_PASSWORD`.
-  - `:46-52` `docker build` tagged `:latest` and `:<VERSION>`. `:54-58` pushes both to `proget.accruentsystems.com/qe_docker/library/rfhistoric`.
+  - `:46-52` `docker build` tagged `:latest` and `:<VERSION>`. `:54-58` pushes both to `<registry>/qe_docker/library/rfhistoric`.
   - Merging Dependabot PRs without bumping `version.py` re-pushes the same `:<VERSION>` tag over the previous image.
 - `.github/workflows/release-drafter.yml`: runs `release-drafter@v5.6.1` on push to `master`. Config is in `.github/release-drafter.yml`.
 - Dependabot-triggered workflows receive no repository Actions secrets by default (GitHub behaviour). A build-only PR job needs no ProGet secret.
 
 #### 6. CI — Jenkins `pipeline.groovy`
-- Stages: checkout, build `proget.accruentsystems.com/qe_docker/rfhistoric`, commented-out "Test image", then push `${BUILD_NUMBER}` and `latest` with credential `<app-service-account>`.
+- Stages: checkout, build `<registry>/qe_docker/rfhistoric`, commented-out "Test image", then push `${BUILD_NUMBER}` and `latest` with credential `<app-service-account>`.
 - Registry path differs from GHA (`qe_docker/rfhistoric` vs `qe_docker/library/rfhistoric`). The repo does not show whether this pipeline is still active.
 
 #### 7. Image and Startup
@@ -129,7 +129,7 @@ Dependabot runs `pip` updates daily with no `groups` block (`.github/dependabot.
 - The repo has no `tests/` directory, `*test*.py` files, `.robot` suites, pytest or tox config.
 - `README.md` covers install and usage only (`:20-67`). It has no deploy, release, smoke, or rollback sections.
 - Only schema rollback scripts exist (`scripts/rollback_qe7360.py`, `scripts/rollback_qe7617.py`). The repo has no image rollback procedure.
-- Production runs in K8s namespace `legion-historic` (QE-7617 research). The repo contains no K8s manifests, so the deployed tag and redeploy mechanism are not visible here.
+- Production runs in K8s namespace `<namespace>` (QE-7617 research). The repo contains no K8s manifests, so the deployed tag and redeploy mechanism are not visible here.
 
 ---
 
@@ -173,9 +173,9 @@ Dependabot runs `pip` updates daily with no `groups` block (`.github/dependabot.
 - No tests exist to run in the PR workflow yet ("tests from the linked ticket" are pending).
 
 ### Potential Approaches
-- **Rollback**: `kubectl set image deploy/rfhistoric-depl rfhistoric-app=proget.accruentsystems.com/qe_docker/library/rfhistoric:<previous VERSION or @digest> -n legion-historic`, or re-tag `latest` in ProGet and `kubectl rollout restart`. Record the running digest before each release.
+- **Rollback**: `kubectl set image deploy/rfhistoric-depl rfhistoric-app=<registry>/qe_docker/library/rfhistoric:<previous VERSION or @digest> -n <namespace>`, or re-tag `latest` in ProGet and `kubectl rollout restart`. Record the running digest before each release.
 - **Confluence updates (include in the plan)**: Confluence QA page 1336247055 "rfhistoric Documentation":
-  - `:1` describes setup "on rancher". Production is AKS `legion-historic`.
+  - `:1` describes setup "on rancher". Production is AKS `<namespace>`.
   - `:43-44`, `:67-68` link Bitbucket `accruent/ops_azure_ansible_k8`. No GitHub `Accruent/ops_azure_ansible_k8` exists, so the links are possibly still valid; verify they are current.
   - `:58-59` describe the parser `.bat` on the Jenkins master "to match mysql in rancher". Production DB is Azure Database for MySQL 5.7.44.
   - "Building The Application" covers only a manual `docker build`. The page has no GHA build/publish, no `:latest` + rollout restart deploy step, and no smoke check or rollback. Add these, or link to the in-repo docs created by this ticket.
@@ -185,7 +185,7 @@ Dependabot runs `pip` updates daily with no `groups` block (`.github/dependabot.
 - **Open PRs**: merge #158/#160 after a local `docker compose build` + smoke check. For #159, either merge it or close it and remove `requirements.txt:1`.
 - **Dependabot**: set `interval: weekly` or `monthly` and add `groups: { pip-all: { patterns: ["*"] } }` (optionally split by `update-types`). Optionally add a `github-actions` ecosystem entry.
 - **PR build check**: new workflow on `pull_request` (`opened`, `synchronize`, `reopened`) to `master` that runs `docker build` without push. Then either `docker compose up -d` and probe routes, or `docker run` the image alone and probe a non-DB route. Result appears as a PR check. Branch protection can make it required.
-- **Smoke/rollback docs**: a README section or `docs/` file listing the probes (`/` 200, unauthenticated `/<db>/edelete/<id>` 403, dashboard/metrics/compare 200) based on the existing PowerShell snippets, plus redeploying the previous ProGet tag in `legion-historic`.
+- **Smoke/rollback docs**: a README section or `docs/` file listing the probes (`/` 200, unauthenticated `/<db>/edelete/<id>` 403, dashboard/metrics/compare 200) based on the existing PowerShell snippets, plus redeploying the previous ProGet tag in `<namespace>`.
 
 ### Open Questions
 - Is `pipeline.groovy` safe to delete? Confluence does not reference it, and production pulls the GHA image path. Confirm no Jenkins job still points at it.

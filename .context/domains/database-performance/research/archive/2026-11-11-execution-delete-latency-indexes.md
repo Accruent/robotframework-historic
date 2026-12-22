@@ -83,8 +83,8 @@ These read paths also have no index on the predicate column:
 - `app.py:430-444` maps args to `MYSQL_*` config and runs the Flask dev server via `app.run(host=...)`. The repo has no WSGI server or request timeout config.
 - `requirements.txt:5` `flask-mysqldb~=2.0.0`.
 - `docker-compose.yml:6` `mysql:5.7`. Online DDL `ALTER TABLE ... ADD INDEX, ALGORITHM=INPLACE, LOCK=NONE` is supported for secondary indexes on InnoDB in 5.6+.
-- Production is K8s namespace `legion-historic` (from ticket). There are no manifests or ingress config in this repo.
-- Production DB (verified 2026-11-11 via read-only `SELECT VERSION()` from the rfhistoric pod): `5.7.44-azure-log`, MySQL Community Server (GPL), InnoDB 5.7.44, default engine InnoDB. The `-azure` suffix indicates Azure Database for MySQL (external managed service; no MySQL pod exists in `legion-historic`). This matches local dev `mysql:5.7`.
+- Production is K8s namespace `<namespace>` (from ticket). There are no manifests or ingress config in this repo.
+- Production DB (verified 2026-11-11 via read-only `SELECT VERSION()` from the rfhistoric pod): `5.7.44-azure-log`, MySQL Community Server (GPL), InnoDB 5.7.44, default engine InnoDB. The `-azure` suffix indicates Azure Database for MySQL (external managed service; no MySQL pod exists in `<namespace>`). This matches local dev `mysql:5.7`.
 
 ---
 

@@ -18,16 +18,16 @@ RFHistoric uses Flask session-based authentication with a two-role model (`lead`
 
 ## Active Research
 
-- [Register and New-Project Route Gating](research/current/2026-05-13-register-newdb-route-gating.md) — QE-7371 pre-implementation investigation
+- [Register and New-Project Route Gating](research/archive/2026-05-13-register-newdb-route-gating.md) — QE-7371 pre-implementation investigation
   - **Status:** Validated
   - **Key Findings:** `/register` GET+POST and `/newdb` GET+POST all lack route-level guards. QE-7360 pattern (`session.get('role') != 'lead'`) is the correct fix. Index.html "New User" link needs narrowing from `session['name']` to `session.get('role') == 'lead'`; "New Project" link is currently outside all auth blocks.
 
 ## Completed Research
 
-- [Role-Based Deletion Permissions Foundations](research/current/2026-05-12-role-based-deletion-permissions.md) — QE-7360 pre-implementation investigation
+- [Role-Based Deletion Permissions Foundations](research/archive/2026-05-12-role-based-deletion-permissions.md) — QE-7360 pre-implementation investigation
   - **Status:** Implemented (QE-7360 merged)
   - **Key Decisions:** Inline `session.get('role')` guards (no Flask-Login); `TB_DELETION_LOG` per-project (no soft-delete columns on `TB_EXECUTION`); `role` column default `'viewer'`
-- [Deletion Log Schema Strategy](research/current/2026-05-12-deletion-log-schema-strategy.md) — QE-7360 schema options investigation
+- [Deletion Log Schema Strategy](research/archive/2026-05-12-deletion-log-schema-strategy.md) — QE-7360 schema options investigation
   - **Status:** Implemented (TB_DELETION_LOG approach selected)
 
 ---

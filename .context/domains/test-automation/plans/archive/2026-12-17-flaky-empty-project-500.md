@@ -37,7 +37,7 @@ Add an empty-result guard to `flaky()` so that a project with no executions rend
 - `test_project_page_200[empty_project-flaky]` is a normal passing test, and `tests/test_smoke.py` has no xfail scaffolding.
 - `flaky` pages for populated projects behave as before.
 - The full suite summary changes from `65 passed, 1 xfailed` to `66 passed`.
-- `0.3.2` runs in production (`legion-historic`), and the post-release smoke check passes.
+- `0.3.2` runs in production (`<namespace>`), and the post-release smoke check passes.
 
 ---
 
@@ -115,7 +115,7 @@ Add an empty-result guard to `flaky()` so that a project with no executions rend
 
 ## Phase 3: Production Release (AKS)
 
-Follow `docs/RELEASE.md`. Production is AKS context `Legion-a6d6a7a`, namespace `legion-historic`, deployment `rfhistoric-depl`, container `rfhistoric-app`. It tracks `rfhistoric:latest` with `imagePullPolicy: Always`. There is no DB migration.
+Follow `docs/RELEASE.md`. Production is AKS context `<aks-context>`, namespace `<namespace>`, deployment `rfhistoric-depl`, container `rfhistoric-app`. It tracks `rfhistoric:latest` with `imagePullPolicy: Always`. There is no DB migration.
 
 ### Changes Required
 
@@ -125,9 +125,9 @@ Follow `docs/RELEASE.md`. Production is AKS context `Legion-a6d6a7a`, namespace 
 ### Steps
 - [x] Merge the PR to `master` after `build-and-smoke` passes. Confirm that `Build and Publish Docker Image` pushes `:latest` and `:0.3.2` to ProGet.
 - [x] Record the running digest (rollback target):
-  `kubectl --context Legion-a6d6a7a -n legion-historic get pod -l app=rfhistoric-app -o jsonpath="{.items[*].status.containerStatuses[*].imageID}"`
-- [x] `kubectl --context Legion-a6d6a7a -n legion-historic rollout restart deploy/rfhistoric-depl`
-- [x] `kubectl --context Legion-a6d6a7a -n legion-historic rollout status deploy/rfhistoric-depl` → expect `successfully rolled out`.
+  `kubectl --context <aks-context> -n <namespace> get pod -l app=rfhistoric-app -o jsonpath="{.items[*].status.containerStatuses[*].imageID}"`
+- [x] `kubectl --context <aks-context> -n <namespace> rollout restart deploy/rfhistoric-depl`
+- [x] `kubectl --context <aks-context> -n <namespace> rollout status deploy/rfhistoric-depl` → expect `successfully rolled out`.
 - [x] Run the standard post-release smoke check in `docs/RELEASE.md`: `/`, dashboard, metrics and compare return 200, unauthenticated `edelete` returns 403, and there is no `Traceback` in the newest pod.
 - [x] QE-7657 check: `/<project db>/flaky` returns 200 for a real project with executions. If production has a registered project with no executions, `/<that db>/flaky` also returns 200 with an empty table. Otherwise the Phase 1 local check is the evidence.
 - [x] Publish the Release Drafter draft as `v0.3.2` and mark it Latest.
@@ -137,7 +137,7 @@ Follow `docs/RELEASE.md`. Production is AKS context `Legion-a6d6a7a`, namespace 
 - [x] There is no `Traceback` in the newest pod log after the flaky probes.
 
 ### Rollback
-- `kubectl --context Legion-a6d6a7a -n legion-historic set image deploy/rfhistoric-depl rfhistoric-app=proget.accruentsystems.com/qe_docker/library/rfhistoric:0.3.1` (or `@sha256:<recorded digest>`), then rerun the smoke check. After a fixed release, set the image back to `:latest`.
+- `kubectl --context <aks-context> -n <namespace> set image deploy/rfhistoric-depl rfhistoric-app=<registry>/qe_docker/library/rfhistoric:0.3.1` (or `@sha256:<recorded digest>`), then rerun the smoke check. After a fixed release, set the image back to `:latest`.
 
 ---
 
@@ -164,7 +164,7 @@ Follow `docs/RELEASE.md`. Production is AKS context `Legion-a6d6a7a`, namespace 
 ## External Dependencies
 - Docker / docker compose with the `db` seed from `docker/init.sql`. No venv or host Python is used.
 - GHA `Build and Publish Docker Image` → ProGet `qe_docker/library/rfhistoric`.
-- `kubectl` access to context `Legion-a6d6a7a` / namespace `legion-historic`.
+- `kubectl` access to context `<aks-context>` / namespace `<namespace>`.
 
 ## References
 - Research: `.context/domains/test-automation/research/archive/2026-12-17-flaky-empty-project-500.md`
