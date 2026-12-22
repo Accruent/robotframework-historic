@@ -214,7 +214,7 @@ No schema changes — no migration script required.
 2. Raise PR against `master` on GitHub
 3. PR review and approval
 4. Merge PR into `master`
-5. Jenkins auto-triggers on merge: builds Docker image tagged `proget.accruentsystems.com/qe_docker/rfhistoric`, pushes `{BUILD_NUMBER}` and `latest` tags to ProGet
+5. Jenkins auto-triggers on merge: builds Docker image tagged `<registry>/qe_docker/rfhistoric`, pushes `{BUILD_NUMBER}` and `latest` tags to ProGet
 6. Deploying host pulls new `latest` image and restarts the container
 
 ### Post-Deployment Smoke Check

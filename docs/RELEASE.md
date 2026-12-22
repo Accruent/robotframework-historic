@@ -1,6 +1,8 @@
 # Release, Smoke Check and Rollback
 
-Production runs in AKS: context `Legion-a6d6a7a`, namespace `legion-historic`, deployment `rfhistoric-depl`, container `rfhistoric-app`, URL https://rfhistoric-qe-tools.accruentsystems.com. The deployment tracks `proget.accruentsystems.com/qe_docker/library/rfhistoric:latest` with `imagePullPolicy: Always`.
+Production runs in AKS: context `<aks-context>`, namespace `<namespace>`, deployment `rfhistoric-depl`, container `rfhistoric-app`, URL <prod-url>. The deployment tracks `<registry>/qe_docker/library/rfhistoric:latest` with `imagePullPolicy: Always`.
+
+> Placeholders (`<aks-context>`, `<namespace>`, `<prod-url>`, `<registry>`) stand for internal values that are kept out of this public repo. Get them from the QE team or the release Jira tickets.
 
 ## Release
 
@@ -9,17 +11,17 @@ Production runs in AKS: context `Legion-a6d6a7a`, namespace `legion-historic`, d
 3. Record the digest currently running (your rollback target):
 
    ```powershell
-   kubectl --context Legion-a6d6a7a -n legion-historic get pod -l app=rfhistoric-app -o jsonpath="{.items[*].status.containerStatuses[*].imageID}"
+   kubectl --context <aks-context> -n <namespace> get pod -l app=rfhistoric-app -o jsonpath="{.items[*].status.containerStatuses[*].imageID}"
    ```
 
 4. Restart the deployment to pull the new `:latest`:
 
    ```powershell
-   kubectl --context Legion-a6d6a7a -n legion-historic rollout restart deploy/rfhistoric-depl
+   kubectl --context <aks-context> -n <namespace> rollout restart deploy/rfhistoric-depl
    ```
 
    ```powershell
-   kubectl --context Legion-a6d6a7a -n legion-historic rollout status deploy/rfhistoric-depl
+   kubectl --context <aks-context> -n <namespace> rollout status deploy/rfhistoric-depl
    ```
 
 5. Run the post-release smoke check below.
@@ -30,7 +32,7 @@ Production runs in AKS: context `Legion-a6d6a7a`, namespace `legion-historic`, d
 Set the project to probe once per session. Use a project database name listed on the home page that has executions, and an execution id from the `metrics/<id>` links on `/<project db>/ehistoric`:
 
 ```powershell
-$base='https://rfhistoric-qe-tools.accruentsystems.com'; $db='<project db>'; $eid='<execution id>'
+$base='<prod-url>'; $db='<project db>'; $eid='<execution id>'
 ```
 
 Expect 200 for each:
@@ -48,7 +50,7 @@ Expect 403 (unauthenticated delete is blocked):
 Expect no output (reads the newest pod; `logs deploy/...` can pick a terminating old pod):
 
 ```powershell
-kubectl --context Legion-a6d6a7a -n legion-historic logs (kubectl --context Legion-a6d6a7a -n legion-historic get pod -l app=rfhistoric-app --sort-by=.metadata.creationTimestamp -o name | Select-Object -Last 1) | Select-String Traceback
+kubectl --context <aks-context> -n <namespace> logs (kubectl --context <aks-context> -n <namespace> get pod -l app=rfhistoric-app --sort-by=.metadata.creationTimestamp -o name | Select-Object -Last 1) | Select-String Traceback
 ```
 
 ## Rollback
@@ -56,17 +58,17 @@ kubectl --context Legion-a6d6a7a -n legion-historic logs (kubectl --context Legi
 `kubectl rollout undo` does not restore the previous image, because the deployment spec still says `:latest`. Pin the image instead, using the previous version tag or the digest recorded in Release step 3:
 
 ```powershell
-kubectl --context Legion-a6d6a7a -n legion-historic set image deploy/rfhistoric-depl rfhistoric-app=proget.accruentsystems.com/qe_docker/library/rfhistoric:<previous VERSION>
+kubectl --context <aks-context> -n <namespace> set image deploy/rfhistoric-depl rfhistoric-app=<registry>/qe_docker/library/rfhistoric:<previous VERSION>
 ```
 
 ```powershell
-kubectl --context Legion-a6d6a7a -n legion-historic set image deploy/rfhistoric-depl rfhistoric-app=proget.accruentsystems.com/qe_docker/library/rfhistoric@sha256:<recorded digest>
+kubectl --context <aks-context> -n <namespace> set image deploy/rfhistoric-depl rfhistoric-app=<registry>/qe_docker/library/rfhistoric@sha256:<recorded digest>
 ```
 
 Then rerun the smoke check. After a fixed release is published, return the deployment to `:latest`:
 
 ```powershell
-kubectl --context Legion-a6d6a7a -n legion-historic set image deploy/rfhistoric-depl rfhistoric-app=proget.accruentsystems.com/qe_docker/library/rfhistoric:latest
+kubectl --context <aks-context> -n <namespace> set image deploy/rfhistoric-depl rfhistoric-app=<registry>/qe_docker/library/rfhistoric:latest
 ```
 
 ## Dependency updates

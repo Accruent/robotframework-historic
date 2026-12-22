@@ -480,7 +480,7 @@ Logged as **QE-7371** — RFHistoric: Gate register and new-project routes to Le
 **Method used:** phpMyAdmin full-server export (no `mysqldump` binary available in any pod).
 
 **Backup procedure:**
-1. Navigate to `https://historic-phpmyadmin-qe-tools.accruentsystems.com` and log in
+1. Navigate to `<phpmyadmin-url>` and log in
 2. Click the server name at the top of the left sidebar (not a specific database) → **Export** tab
 3. Export method: **Custom**
 4. Format: **SQL**
@@ -506,10 +506,10 @@ If the migration causes problems and you need to restore:
 
 If the file is too large for phpMyAdmin's import limit, use the `mysql` CLI from a temporary pod:
 ```bash
-kubectl run mysql-restore-tmp -n legion-historic --image=mysql:5.7 --restart=Never \
+kubectl run mysql-restore-tmp -n <namespace> --image=mysql:5.7 --restart=Never \
   --env="MYSQL_ALLOW_EMPTY_PASSWORD=1" -- sleep 600
 # Copy the backup file into the pod, then:
-kubectl exec -n legion-historic mysql-restore-tmp -- \
+kubectl exec -n <namespace> mysql-restore-tmp -- \
   mysql -h <prod-db-private-ip> -P 3306 -u <app-service-account> -p < backup.sql
 ```
 
@@ -518,12 +518,12 @@ kubectl exec -n legion-historic mysql-restore-tmp -- \
 1. **Back up the DB** (see backup procedure above)
 2. **Run migration script** (see QE-7370 for full steps)
 3. **Assign Lead roles** (see QE-7369)
-4. **Merge PR #152** — GitHub Actions automatically builds and pushes `proget.accruentsystems.com/qe_docker/library/rfhistoric:latest` to ProGet
+4. **Merge PR #152** — GitHub Actions automatically builds and pushes `<registry>/qe_docker/library/rfhistoric:latest` to ProGet
 5. **Confirm Actions build succeeded** (check the Actions tab in GitHub)
 6. **Deploy to Kubernetes:**
    ```bash
-   kubectl rollout restart deployment/rfhistoric-depl -n legion-historic
-   kubectl rollout status deployment/rfhistoric-depl -n legion-historic
+   kubectl rollout restart deployment/rfhistoric-depl -n <namespace>
+   kubectl rollout status deployment/rfhistoric-depl -n <namespace>
    ```
 7. **Smoke test**: log in, confirm role in session, attempt deletion as Lead and as Viewer
 

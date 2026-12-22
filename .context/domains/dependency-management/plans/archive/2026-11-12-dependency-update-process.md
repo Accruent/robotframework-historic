@@ -26,7 +26,7 @@ Close the stale Dependabot PRs and update dependencies directly in a single veri
 - `requirements.txt:1-7` feeds `install_requires` (`setup.py:8-9`, `:31`). `robotframework` is not imported anywhere. `robotframework-historic-parser` declares its own `robotframework>=6.0` and does not depend on this package.
 - `.github/workflows/build-and-publish.yml:22-26` runs only on push, dispatch or merged PR. No workflow runs on open PRs. `master` has no required status checks.
 - `version.py:3` `VERSION = "0.2.2"`. Publishing without a bump overwrites `:0.2.2`.
-- Production: `rfhistoric-depl` in `legion-historic` (context `Legion-a6d6a7a`), image `.../qe_docker/library/rfhistoric:latest`, `imagePullPolicy: Always`. Deploy = delete pod or `kubectl rollout restart`. `rollout undo` does not restore an older image because the tag is unchanged.
+- Production: `rfhistoric-depl` in `<namespace>` (context `<aks-context>`), image `.../qe_docker/library/rfhistoric:latest`, `imagePullPolicy: Always`. Deploy = delete pod or `kubectl rollout restart`. `rollout undo` does not restore an older image because the tag is unchanged.
 - `docker/init.sql` seeds `rf_full_data` (execution id 1 exists), `roomba_sync_data`, `empty_project`.
 - No tests, no smoke docs, no rollback docs. `README.md` covers install/usage only.
 
@@ -77,13 +77,13 @@ A single feature PR carries Phases 1–3. Phase 0 is a read-only pre-check. Phas
 1. Jenkins: search job configs for this repo or `pipeline.groovy` (use the `jenkins-api-job-operations` skill). Record the result here.
    - No job found → delete `pipeline.groovy` in Phase 2.
    - Job found → keep the file, record the job URL, and drop that step.
-2. Record the production digest for rollback reference: `kubectl --context Legion-a6d6a7a -n legion-historic get pod -l app=rfhistoric-app -o jsonpath="{.items[*].status.containerStatuses[*].imageID}"` → expect `sha256:977709c9…` (or newer).
+2. Record the production digest for rollback reference: `kubectl --context <aks-context> -n <namespace> get pod -l app=rfhistoric-app -o jsonpath="{.items[*].status.containerStatuses[*].imageID}"` → expect `sha256:<digest>` (or newer).
 3. Confirm `:0.2.2` exists in ProGet (use the `proget-api-evidence` skill).
 
 ### Results (2026-11-12)
-- Jenkins (irongiant): all 2016 job `config.xml` files scanned, 0 fetch failures, 0 jobs with SCM `robotframework-historic` (parser excluded). Other jobs mention `rfhistoric` only as a results target. → Delete `pipeline.groovy` in Phase 2.
-- Production pod `rfhistoric-depl-7cfc654744-7phmk` (started 2026-11-12T13:57Z) runs `rfhistoric@sha256:977709c9e1f8dea971f1e0242b06aecbc6dc7c24be7ac78456bae52cf671daec` (OCI index, still pullable from ProGet).
-- ProGet: `:0.2.2` and `:latest` both resolve to index `sha256:2c0790b7e470bfcdb9b1b6d1c85e380bf8c3f58ccea4f10f370f3df7ceb42211`. This differs from the running digest, so `:latest` was republished after the pod pulled it. Rollback docs should use the recorded `@sha256:977709c9…` digest, not `:0.2.2`.
+- Jenkins (internal controller): all job `config.xml` files scanned, 0 fetch failures, 0 jobs with SCM `robotframework-historic` (parser excluded). Other jobs mention `rfhistoric` only as a results target. → Delete `pipeline.groovy` in Phase 2.
+- Production pod `<pod>` (started 2026-11-12T13:57Z) runs `rfhistoric@sha256:<digest>` (OCI index, still pullable from ProGet).
+- ProGet: `:0.2.2` and `:latest` both resolve to index `sha256:<digest>`. This differs from the running digest, so `:latest` was republished after the pod pulled it. Rollback docs should use the recorded `@sha256:<digest>` digest, not `:0.2.2`.
 
 ### Success Criteria
 - [x] Jenkins usage of `pipeline.groovy` decided and recorded
@@ -193,20 +193,20 @@ Delete it (only if Phase 0 found no Jenkins job).
 
 #### 1. `docs/RELEASE.md` (new)
 Sections:
-- **Release**: bump `version.py` → merge to `master` → `Build and Publish Docker Image` pushes `:latest` and `:<VERSION>` → record the current running digest (Phase 0 command) → `kubectl --context Legion-a6d6a7a -n legion-historic rollout restart deploy/rfhistoric-depl` (or delete the `rfhistoric-depl-*` pod) → `kubectl ... rollout status deploy/rfhistoric-depl`.
+- **Release**: bump `version.py` → merge to `master` → `Build and Publish Docker Image` pushes `:latest` and `:<VERSION>` → record the current running digest (Phase 0 command) → `kubectl --context <aks-context> -n <namespace> rollout restart deploy/rfhistoric-depl` (or delete the `rfhistoric-depl-*` pod) → `kubectl ... rollout status deploy/rfhistoric-depl`.
 - **Post-release smoke check** (PowerShell, single-line commands, against the production URL): `/` 200; unauthenticated `/<db>/edelete/<id>` 403; `/<db>/dashboard`, `/<db>/metrics/<eid>`, `/<db>/compare` 200 for one real project; `kubectl logs` has no `Traceback`.
-- **Rollback**: `kubectl --context Legion-a6d6a7a -n legion-historic set image deploy/rfhistoric-depl rfhistoric-app=proget.accruentsystems.com/qe_docker/library/rfhistoric:<previous VERSION>` (or `@sha256:<recorded digest>`), then rerun the smoke check. Note that `rollout undo` does not work while the deployment tracks `:latest`. Note that to return to `:latest` later, you `set image` back to `:latest` after a fixed release.
+- **Rollback**: `kubectl --context <aks-context> -n <namespace> set image deploy/rfhistoric-depl rfhistoric-app=<registry>/qe_docker/library/rfhistoric:<previous VERSION>` (or `@sha256:<recorded digest>`), then rerun the smoke check. Note that `rollout undo` does not work while the deployment tracks `:latest`. Note that to return to `:latest` later, you `set image` back to `:latest` after a fixed release.
 - **Dependency updates**: weekly grouped PR → `PR Build Check` must pass → merge → bump `version.py` in the same PR or a follow-up → release. Merge regularly; GitHub pauses Dependabot after prolonged inactivity.
 
 #### 2. `README.md`
 Add a short "Release and rollback" section linking `docs/RELEASE.md`.
 
 ### Success Criteria
-- [x] Confirm the container name `rfhistoric-app` with `kubectl --context Legion-a6d6a7a -n legion-historic get deploy rfhistoric-depl -o jsonpath="{.spec.template.spec.containers[*].name}"` and correct the docs if it differs
+- [x] Confirm the container name `rfhistoric-app` with `kubectl --context <aks-context> -n <namespace> get deploy rfhistoric-depl -o jsonpath="{.spec.template.spec.containers[*].name}"` and correct the docs if it differs
 - [x] Every command in `docs/RELEASE.md` is a single line and copy-paste runnable
 - [x] Peer review approves the PR (1 approval required)
 
-Results (2026-11-12): container `rfhistoric-app` confirmed; pod label is `app=rfhistoric-app` (Phase 0 command corrected). Read-only doc commands run verbatim against production (`AccruentOne`, eid 961): `/`, dashboard, metrics, compare 200; `edelete` 403; 0 `Traceback` lines; digest command returns `sha256:977709c9…`. Restart/`set image` commands not executed (Phase 4).
+Results (2026-11-12): container `rfhistoric-app` confirmed; pod label is `app=rfhistoric-app` (Phase 0 command corrected). Read-only doc commands run verbatim against production (`AccruentOne`, eid 961): `/`, dashboard, metrics, compare 200; `edelete` 403; 0 `Traceback` lines; digest command returns `sha256:<digest>`. Restart/`set image` commands not executed (Phase 4).
 
 **Pause for human confirmation before Phase 4.**
 
@@ -222,7 +222,7 @@ Results (2026-11-12): container `rfhistoric-app` confirmed; pod label is `app=rf
 5. Branch protection (`neiljhowell` has repo admin, confirmed 2026-11-12): `gh api -X POST repos/Accruent/robotframework-historic/branches/master/protection/required_status_checks/contexts -f "contexts[]=build-and-smoke"`. If that returns 404 because no status-check block exists yet, use `gh api -X PATCH repos/Accruent/robotframework-historic/branches/master/protection/required_status_checks -F strict=false -f "contexts[]=build-and-smoke"`. Verify: `gh api repos/Accruent/robotframework-historic/branches/master/protection --jq '.required_status_checks.contexts'` → contains `build-and-smoke`.
 6. Dependabot: merging the `dependabot.yml` change triggers a fresh version-update check, which should end the pause. Confirm on Insights → Dependency graph → Dependabot. Fallback: the "Resume" banner there, then "Check for updates". Then confirm the result → expect one grouped `pip-all` PR (or none if already current) and possibly one `actions-all` PR. Each shows `build-and-smoke`.
 7. Update Confluence QA page 1336247055 "rfhistoric Documentation" (profile `qe-confluence`):
-   - `:1` "on rancher" → AKS `legion-historic`.
+   - `:1` "on rancher" → AKS `<namespace>`.
    - `:43-44`, `:67-68`: verify the Bitbucket `accruent/ops_azure_ansible_k8` links resolve; fix or annotate them.
    - `:58-59`: "mysql in rancher" → Azure Database for MySQL 5.7.
    - "Building The Application": replace the manual `docker build` with GHA build/publish and link `docs/RELEASE.md` for release, smoke check and rollback.
@@ -231,7 +231,7 @@ Results (2026-11-12): container `rfhistoric-app` confirmed; pod label is `app=rf
 
 ### Results (2026-11-13)
 - #163 merged (`0dfb1c2`); #164 (`actions-all` group, plus `release-drafter` job permissions) merged (`f8ebd53`). Publish pushed `:latest` and `:0.3.0`; #164 re-pushed `:0.3.0` (no version bump).
-- Released: pod `rfhistoric-depl-67b9579fdb-8n96q` runs `rfhistoric@sha256:a924c4f99de3229cae1c54260113165c7bfab48f4a7ced54f80deefaecc6a667`. Smoke check (`mc`, eid 5062, 3x each): `/`, dashboard, metrics, compare 200; `edelete` 403; 0 `Traceback` in the new pod. `logs deploy/...` read the terminating old pod, so `docs/RELEASE.md` now targets the newest pod.
+- Released: pod `<pod>` runs `rfhistoric@sha256:<digest>`. Smoke check (`mc`, eid 5062, 3x each): `/`, dashboard, metrics, compare 200; `edelete` 403; 0 `Traceback` in the new pod. `logs deploy/...` read the terminating old pod, so `docs/RELEASE.md` now targets the newest pod.
 - GitHub release `v0.3.0` published (tag on `f8ebd53`). Release Drafter left the draft untagged; `name-template`/`tag-template` added.
 - #158, #159, #160 closed as superseded. 0 open Dependabot alerts.
 - `build-and-smoke` required on `master` (PATCH returned 404; full protection PUT preserved existing settings).
@@ -241,7 +241,7 @@ Results (2026-11-12): container `rfhistoric-app` confirmed; pod label is `app=rf
 - Step 8 (parser `setuptools` pin): moved to QE-7636, which reviews the parser repo's dependencies and update process.
 
 ### Success Criteria
-- [x] `rfhistoric:0.3.0` running in `legion-historic`; smoke check passes
+- [x] `rfhistoric:0.3.0` running in `<namespace>`; smoke check passes
 - [x] No open Dependabot PRs older than the current cycle; no open Dependabot alerts
 - [x] `build-and-smoke` required on `master`
 - [x] Dependabot resumed; at most one grouped PR per ecosystem per cycle
@@ -274,7 +274,7 @@ The repo has no unit test framework, and this plan does not add one (QE-7619 doe
 
 ## External Dependencies
 - Jenkins access to confirm `pipeline.groovy` is unused (Phase 0).
-- `kubectl` context `Legion-a6d6a7a` for the release and rollback docs check.
+- `kubectl` context `<aks-context>` for the release and rollback docs check.
 - ProGet access to confirm the tags.
 - Confluence write access (`qe-confluence` profile).
 - Coordination with QE-7619, which extends `pr-build.yml`.

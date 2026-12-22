@@ -178,7 +178,7 @@ Write a separate addendum plan that moves child-row deletion to a background wor
 ## Phase 4: Production Rollout
 
 ### Pre-flight (external)
-- [x] Verify the ingress/proxy timeout for `legion-historic` (ingress annotations, Azure front door, if any) and record the value. It must exceed 10 s.
+- [x] Verify the ingress/proxy timeout for `<namespace>` (ingress annotations, Azure front door, if any) and record the value. It must exceed 10 s.
   - `rfhistoric-ingress` has no timeout annotations. The `ingress-nginx/ingress-nginx-controller` ConfigMap sets `proxy-read-timeout=600` and `proxy-send-timeout=600`.
 - [x] Confirm Azure MySQL storage headroom of at least 2× the size of `TB_TEST` for `Famis360Full`. Confirm automated backups are current and point-in-time restore is available.
   - `<prod-db-server>` (Flexible Server 5.7): 64 GB with autogrow enabled. 11.0 GB used (16%). Backup retention is 12 days; the earliest restore point is 2026-10-30.
@@ -189,7 +189,7 @@ Write a separate addendum plan that moves child-row deletion to a background wor
 
 ### Steps
 The migration is independent of the image: the app works with or without the indexes. It was run before the merge.
-1. Run the migration in the pod with the pod's env credentials (`PASSWORD` is read from the environment): `Get-Content scripts/migrate_qe7617.py -Raw | kubectl --context Legion-a6d6a7a -n legion-historic exec -i <pod> -- sh -c 'python - --host "$SQLHOST" --user "$USERNAME" --db Famis360Full'`. Monitor the Azure metrics (CPU, IO, storage) and `SHOW PROCESSLIST` for metadata-lock waits.
+1. Run the migration in the pod with the pod's env credentials (`PASSWORD` is read from the environment): `Get-Content scripts/migrate_qe7617.py -Raw | kubectl --context <aks-context> -n <namespace> exec -i <pod> -- sh -c 'python - --host "$SQLHOST" --user "$USERNAME" --db Famis360Full'`. Monitor the Azure metrics (CPU, IO, storage) and `SHOW PROCESSLIST` for metadata-lock waits.
 2. Smoke test: history, metrics and compare pages load; one new ingestion completes; delete one disposable execution and check the timing log line.
 3. Run the remaining DBs with `--db` in small batches, or `--all` once confidence is established. Watch for `[ERROR]` lines.
 4. Bump `version.py`, merge the PR into `master`, and confirm the `Build and Publish Docker Image` workflow pushes `rfhistoric:latest` and `:<version>` to ProGet. Restart the deployment to pull the new image.
@@ -200,13 +200,13 @@ The migration is independent of the image: the app works with or without the ind
 - `EXPLAIN` on `Famis360Full` for both predicates: `type=ref`, `key=idx_suite_execution_id` / `idx_test_execution_id`.
 - Post-rollout check at 21:36 UTC: all pods running with 0 restarts; no `Traceback`/`Error`/lock-wait lines in the app log; no lock-waiting or long-running queries in `PROCESSLIST`; three `edelete` requests served. No ingestion had landed since the rollout yet.
 - 2026-11-12 13:59 UTC: 30 projects updated since the rollout (latest 13:31 UTC); no queries running over 60 s.
-- Release: PR #161 merged (`c0abca2`); workflow run `43231199708` pushed `rfhistoric:0.2.2` and `:latest`. `rfhistoric-depl` restarted onto `sha256:977709c9…`; `/` returns 200, unauthenticated `edelete` returns 403.
+- Release: PR #161 merged (`c0abca2`); workflow run `43231199708` pushed `rfhistoric:0.2.2` and `:latest`. `rfhistoric-depl` restarted onto `sha256:<digest>`; `/` returns 200, unauthenticated `edelete` returns 403.
 
 ### Success Criteria
 - [x] Migration output shows `[OK]`/`[SKIP]` for every DB and no `[ERROR]`; rerun shows all `[SKIP]`
 - [x] Production `EXPLAIN` on `Famis360Full` uses the new indexes
 - [x] No sustained lock waits or application errors during or after the rollout; ingestion is normal
-- [x] `rfhistoric:0.2.2` pushed to ProGet and running in `legion-historic`
+- [x] `rfhistoric:0.2.2` pushed to ProGet and running in `<namespace>`
 
 ---
 
@@ -234,7 +234,7 @@ There is no unit test framework in the repo, and this plan does not add one. Cov
 
 ## External Dependencies
 - A `Famis360Full` dump or backup for Phase 3 (Azure backup or `mysqldump` access). This is a blocker for Phase 3.
-- Ingress/proxy timeout values for `legion-historic`.
+- Ingress/proxy timeout values for `<namespace>`.
 - Azure MySQL storage headroom and backup confirmation.
 - Ingestion tool owners for the rollout window.
 

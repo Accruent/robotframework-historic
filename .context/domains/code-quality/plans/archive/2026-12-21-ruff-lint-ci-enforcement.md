@@ -180,7 +180,7 @@ Released on its own, ahead of the MySQL upgrade, so a regression traces to this 
 - [x] `VERSION = "0.3.3"` (from `0.3.2`), committed to PR #180.
 
 ### Steps
-- [x] Before merging, record the digest currently running (the rollback target), using `docs/RELEASE.md` step 3. Recorded after the merge but before the restart: `sha256:62358de4b7056339933e328b9eb210eee2596560a32c2c880bf6b62618fc04ea`.
+- [x] Before merging, record the digest currently running (the rollback target), using `docs/RELEASE.md` step 3. Recorded after the merge but before the restart: `sha256:<digest>`.
 - [x] Merge #180 to `master`. Confirm `Build and Publish Docker Image` pushes `:latest` and `:0.3.3`.
 - [x] `kubectl ... rollout restart deploy/rfhistoric-depl`, then `rollout status`.
 - [x] Run the post-release smoke check in `docs/RELEASE.md`.
