@@ -3,8 +3,8 @@ date: 2026-12-22
 author: Neil Howell
 domain: security
 jira: QE-7727
-research: .context/domains/security/research/2026-12-22-full-repo-code-review.md
-status: draft
+research: .context/domains/security/research/archive/2026-12-22-full-repo-code-review.md
+status: complete
 phases: 4
 ---
 
@@ -101,20 +101,20 @@ No files change. Each ticket gets a Context section, a Scope section with `file:
 ## Phase 2: Post the Findings Comment on QE-7727
 
 ### Steps
-- [ ] Write the comment body in a temp file with these sections:
+- [x] Write the comment body in a temp file with these sections:
   1. The severity scale (the research Decisions §2 table).
   2. **Security:** SQL formatting / `use_db` → High → QE-7729. Unauthenticated comment writes → High → F1. GET deletes / no CSRF → Medium → F2. Register session overwrite → Medium → F3. Plain-HTTP ingress → Medium → F4. CDN CVEs → Medium → F5. Jenkins delete job → Medium → F6. Jenkins comment job injection → Medium → F7. Then the Lows: `login` `None`, `secret_key`, default creds, `dashboard.html:338,368` JS literals, comment-job TLS flag.
   3. **MySQL upgrade overlap:** compose pin / sql-mode, aggregates without GROUP BY, `auth_plugin`, `utf8` charset, unquoted identifiers, `/newdb` DDL charset → QE-7718 / QE-7719 (research §9). Recommend a 5.7/8.0/8.4 CI matrix.
   4. **Simplification / Duplication / Dead code (Info):** no base template; `flaky()` manual `one`..`five`; commented code at `app.py:46,514-518,598-599`; `add_db()` `print(str(e))`; `dashboard()` queries without `LIMIT`; README "supports html tags" claim vs escaped rendering.
   5. **Clean results:** no `|safe`/`Markup`, CodeQL 0 alerts, `pip-audit` clean.
   6. **Doc sweep:** files sanitized, values remain in git history.
-- [ ] Post it: `acli jira workitem comment create --key QE-7727 --body-file <tmp>`
+- [x] Post it (as ADF so tables render): `acli jira workitem comment create --key QE-7727 --body-file <tmp>`
   Expected: the comment ID is printed.
-- [ ] Check: `acli jira workitem view QE-7727 --fields comment`
+- [x] Check: `acli jira workitem view QE-7727 --fields comment`
   Expected: the latest comment has every F-key and QE-7729.
 
 ### Success Criteria
-- [ ] Acceptance criterion 1 (findings documented on the ticket) is met.
+- [x] Acceptance criterion 1 (findings documented on the ticket) is met.
 
 ---
 
@@ -125,10 +125,10 @@ No files change. Each ticket gets a Context section, a Scope section with `file:
   Expected: no matches.
 - [x] Check no production code is in the diff: `git --no-pager diff --name-only master -- robotframework_historic scripts tests .github`
   Expected: empty.
-- [ ] Commit: `docs(QE-7727): replace internal infrastructure details with placeholders`, then add the research and this plan.
-- [ ] Run the pre-PR Copilot review. It's documented as not required here because no `robotframework_historic/`, `scripts/` or workflow files changed. Note that in the PR.
-- [ ] `gh auth switch -u neiljhowell`; push; `gh pr create --base master` using `.github/pull_request_template.md`; `gh auth switch -u Neil-Howell_fortive`.
-- [ ] `gh pr checks`
+- [x] Commit: `docs(QE-7727): replace internal infrastructure details with placeholders`, then add the research and this plan.
+- [x] Run the pre-PR Copilot review. It's documented as not required here because no `robotframework_historic/`, `scripts/` or workflow files changed. Note that in the PR.
+- [x] `gh auth switch -u neiljhowell`; push; `gh pr create --base master` using `.github/pull_request_template.md`; `gh auth switch -u Neil-Howell_fortive`.
+- [x] `gh pr checks`
   Expected: `lint`, `build-and-smoke` and CodeQL all pass.
 
 ### Success Criteria
@@ -139,7 +139,7 @@ No files change. Each ticket gets a Context section, a Scope section with `file:
 ## Phase 4: Archive and Close
 
 ### Steps
-- [ ] Set `status: complete` and move the research and plan into `.context/domains/security/{research,plans}/archive/` in a follow-up PR (same pattern as #178/#181).
+- [x] Set `status: complete` and move the research and plan into `.context/domains/security/{research,plans}/archive/` (folded into the doc-sweep PR, since both are docs-only).
 - [ ] Transition QE-7727 to Done after confirming that all 7 follow-ups and the comment exist.
 
 ---
@@ -164,6 +164,6 @@ No files change. Each ticket gets a Context section, a Scope section with `file:
 - Neil Howell owns F6 (Jenkins admin) and F7 (Roomba repo merge access).
 
 ## References
-- Research: `.context/domains/security/research/2026-12-22-full-repo-code-review.md`
+- Research: `.context/domains/security/research/archive/2026-12-22-full-repo-code-review.md`
 - Prior plan format: `.context/domains/security/plans/archive/2026-12-18-copilot-code-review.md`
 - Related: QE-7729 (SQL parameterization), QE-7716/QE-7718/QE-7719 (MySQL upgrade), QE-7724/7725/7726 (prerequisites)
