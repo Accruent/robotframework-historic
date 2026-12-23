@@ -62,7 +62,7 @@ Move local and CI to `mysql:8.0` with flags that match prod. Then rehearse the A
 - Smoke test the PITR copy through a temporary k8s Deployment that sets `SQLHOST` to the copy's FQDN. The copy is probably reachable only privately. Delete the Deployment afterwards.
 - Run the publisher smoke test from a Jenkins Windows node (`mysql-connector` 2.2.9 installed by Zoomba Setup), pointed at the copy.
 - Take the prod upgrade window as Sunday 04:00-09:00 UTC, the quietest Jenkins band. Pause the RF Historic publisher jobs only if any are scheduled in that window.
-- Delete the PITR copy after prod passes verification. Keep the on-demand backup until it expires.
+- Delete the PITR copy once the dry run is done (decided 2026-12-23; it was deleted at the end of Phase 2). Keep the on-demand backup until it expires.
 - Ship the compose change (Phase 1) only after the prod upgrade (Phase 3). That way local and CI never test a newer engine than prod, and a failed upgrade doesn't leave `master` ahead of prod.
 
 ---
@@ -154,7 +154,7 @@ Run with `az` from an authenticated shell. Server, resource group and copy names
   - The next scheduled RF Historic publisher run succeeds.
   - Manually run Data Sync once.
   - Delete History runs on its monthly schedule (`H 6 1 * *`). Run it once now in dry-run mode.
-- [ ] Delete the PITR copy and the temp k8s Deployment, then confirm both are gone.
+- [x] Delete the PITR copy and the temp k8s Deployment, then confirm both are gone. (Done early, at the end of Phase 2. The copy couldn't serve as a rollback because it was already on 8.0. Rollback is backup `qe7718-pre80-20261223`.)
 - [ ] Open the Phase 1 PR. Run the pre-PR Copilot review only if the diff touches `robotframework_historic/`, `scripts/` or `.github/workflows/`; a compose and README diff doesn't need it, so state that in the PR. Fill in the PR template.
 
 ### Success Criteria
