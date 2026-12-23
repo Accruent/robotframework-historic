@@ -98,10 +98,10 @@ Move local and CI to `mysql:8.0` with flags that match prod. Then rehearse the A
 - [x] On the PR, `build-and-smoke` and `lint` pass (AC4). The curl wait at `pr-build.yml:43-44` (about 60 s) is enough for 8.0 initialization. If it times out, raise `--retry` in the same PR.
 
 #### Manual Verification
-- [ ] Unauthenticated, `(Invoke-WebRequest http://localhost:5001/).StatusCode` returns `200`.
-- [ ] `/rf_full_data/dashboard` renders its min/avg/max values without a 500. These are the `ONLY_FULL_GROUP_BY`-sensitive queries.
-- [ ] `http://localhost:8081` phpMyAdmin logs in as root.
-- [ ] Tear down: `docker compose --profile test down -v`.
+- [x] Unauthenticated, `(Invoke-WebRequest http://localhost:5001/).StatusCode` returns `200`.
+- [x] `/rf_full_data/dashboard` renders its min/avg/max values without a 500. These are the `ONLY_FULL_GROUP_BY`-sensitive queries.
+- [x] `http://localhost:8081` phpMyAdmin logs in as root.
+- [x] Tear down: `docker compose --profile test down -v`.
 
 ---
 
