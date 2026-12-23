@@ -110,17 +110,17 @@ Move local and CI to `mysql:8.0` with flags that match prod. Then rehearse the A
 Run with `az` from an authenticated shell. Server, resource group and copy names come from the Jira ticket, not this repo.
 
 ### Steps
-- [ ] Record the baseline in Jira:
+- [x] Record the baseline in Jira:
   - `az mysql flexible-server show` (version, SKU, private IP).
   - `az mysql flexible-server parameter show` for `sql_mode`, `character_set_server`, `collation_server`, `default_authentication_plugin` and `lower_case_table_names`.
-- [ ] Take the on-demand backup: `az mysql flexible-server backup create --backup-name qe7718-pre80-<date>`. Confirm it with `backup list`.
-- [ ] Restore a PITR copy from that point in time: `az mysql flexible-server restore --source-server <prod> --name <copy> --restore-time <ts>`.
+- [x] Take the on-demand backup: `az mysql flexible-server backup create --backup-name qe7718-pre80-<date>`. Confirm it with `backup list`.
+- [x] Restore a PITR copy from that point in time: `az mysql flexible-server restore --source-server <prod> --name <copy> --restore-time <ts>`.
   Expected: the copy is `Ready` and on version `5.7`. A same-region restore inherits prod's subnet and private DNS zone, so don't pass `--subnet` or `--private-dns-zone`.
   **If the restore fails for lack of subnet addresses (no DevOps):** restore the copy with `--public-access Enabled` (a documented `az mysql flexible-server restore` option). Add firewall rules for only the operator's public IP and the AKS and Jenkins node egress IPs. Smoke test the app by running local Docker `rfhistoric` with `SQLHOST` set to the copy's FQDN, in place of the temp k8s Deployment. Delete the copy as soon as the smoke tests pass.
-- [ ] Portal → copy → Upgrade → **Validate**.
+- [x] Portal → copy → Upgrade → **Validate**.
   Expected: passes. `NO_AUTO_CREATE_USER` warnings on `mysql.az_*` procedures can be ignored. Anything else is a **blocker**: stop and record it in Jira.
-- [ ] Upgrade the copy to 8.0. Record the start time, end time and total downtime in Jira.
-- [ ] On the copy, rerun the parameter checks from the baseline step.
+- [x] Upgrade the copy to 8.0. Record the start time, end time and total downtime in Jira.
+- [x] On the copy, rerun the parameter checks from the baseline step.
   Expected: `latin1`, `mysql_native_password`, `lower_case_table_names=1`, and `sql_mode` matches the baseline minus `NO_AUTO_CREATE_USER`. Note whether the private IP changed.
 - [ ] Smoke test the copy (AC2):
   - **App:** apply a temporary copy of `rfhistoric.yaml` named `rfhistoric-qe7718` with `SQLHOST` set to the copy. Port-forward and confirm that `/`, `/rf_full_data/dashboard` and one project dashboard return `200`. Then log in as Lead and log out. Delete the Deployment.
@@ -140,7 +140,10 @@ Run with `az` from an authenticated shell. Server, resource group and copy names
 ### Steps
 - [ ] Schedule the upgrade for Sunday 04:00-09:00 UTC. Post a notice to the QE channel with the expected downtime from the Phase 2 dry run.
 - [ ] Confirm that the Phase 2 on-demand backup is still listed. If more than a day has passed since it was taken, take a fresh one.
-- [ ] Portal → prod → Upgrade → Validate → Upgrade to 8.0.
+- [ ] Remove `NO_AUTO_CREATE_USER` from prod `sql_mode` (`az mysql flexible-server parameter set -n sql_mode --value "ERROR_FOR_DIVISION_BY_ZERO,NO_ZERO_DATE,NO_ZERO_IN_DATE,STRICT_TRANS_TABLES"`). The upgrade pre-check fails with `ServerVersionUpgradeConditionCheckFailed` otherwise (seen on the copy 2026-12-23). The change is dynamic, with no restart.
+- [ ] Portal → prod → Upgrade → 8.0, target `Standard_D2ds_v4`, Upgrade Success Behavior **Rollback to previous compute tier**. The portal has no separate Validate button.
+- [ ] Confirm prod is back on `Standard_B2s`. A failed attempt leaves the server on `D2ds_v4`; if that happens, scale it back with `az mysql flexible-server update --tier Burstable --sku-name Standard_B2s`.
+- [ ] Reset the charset immediately: the upgrade changes `character_set_server` to `UTF8MB4` (seen on the copy). Run `parameter set -n character_set_server --value latin1` and `-n collation_server --value latin1_swedish_ci`, both dynamic.
 - [ ] Verify the result:
   - `az mysql flexible-server show` reports `8.0.x`.
   - The parameter checks give `character_set_server=latin1`, `default_authentication_plugin=mysql_native_password`, and `sql_mode` with no `ONLY_FULL_GROUP_BY`.
