@@ -119,6 +119,8 @@ The pytest suite runs in a `tests` compose service against the seeded MySQL. No 
 
 Run every command from the root of your working copy (the clone or worktree you are developing in), the folder that contains `docker-compose.yml`. Running them anywhere else fails with `no configuration file provided: not found`.
 
+Local MySQL runs 8.0. If you have a `db_data` volume from the old MySQL 5.7 setup, run `docker compose down -v` once first; the `db` container won't start on the old volume.
+
 1. Start the database. On first start MySQL loads the seed data; the tests wait up to 120 s for it:
    ```
    docker compose up -d db
