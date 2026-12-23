@@ -122,7 +122,7 @@ Run with `az` from an authenticated shell. Server, resource group and copy names
 - [x] Upgrade the copy to 8.0. Record the start time, end time and total downtime in Jira.
 - [x] On the copy, rerun the parameter checks from the baseline step.
   Expected: `latin1`, `mysql_native_password`, `lower_case_table_names=1`, and `sql_mode` matches the baseline minus `NO_AUTO_CREATE_USER`. Note whether the private IP changed.
-- [ ] Smoke test the copy (AC2):
+- [x] Smoke test the copy (AC2):
   - **App:** apply a temporary copy of `rfhistoric.yaml` named `rfhistoric-qe7718` with `SQLHOST` set to the copy. Port-forward and confirm that `/`, `/rf_full_data/dashboard` and one project dashboard return `200`. Then log in as Lead and log out. Delete the Deployment.
   - **Publisher:** from a Windows Jenkins node, run the `rfhistoricparser` publisher with its SQL host option set to the copy (check the exact flag with `rfhistoricparser --help`) against a sample `output.xml`. Expected: the new execution row is visible in the app or phpMyAdmin.
   - **Roomba Delete History:** run the pipeline in dry-run mode with the host set to the copy. Expected: it lists candidates and exits 0.
@@ -130,8 +130,8 @@ Run with `az` from an authenticated shell. Server, resource group and copy names
   - **phpMyAdmin:** point it at the copy (port-forward, or a temp deployment) and confirm it logs in and browses `TB_EXECUTION`.
 
 ### Success Criteria
-- [ ] Validate passes, the dry run completes, and the downtime is recorded.
-- [ ] All five smoke checks pass on the 8.0 copy. Any failure is a blocker for Phase 3.
+- [x] Validate passes, the dry run completes, and the downtime is recorded.
+- [x] All five smoke checks pass on the 8.0 copy. Any failure is a blocker for Phase 3.
 
 ---
 
