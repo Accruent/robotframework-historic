@@ -61,7 +61,7 @@ Move local and CI to `mysql:8.0` with flags that match prod. Then rehearse the A
 **My calls (correct me if wrong):**
 - Smoke test the PITR copy through a temporary k8s Deployment that sets `SQLHOST` to the copy's FQDN. The copy is probably reachable only privately. Delete the Deployment afterwards.
 - Run the publisher smoke test from a Jenkins Windows node (`mysql-connector` 2.2.9 installed by Zoomba Setup), pointed at the copy.
-- Take the prod upgrade window as Sunday 04:00-09:00 UTC, the quietest Jenkins band. Pause the RF Historic publisher jobs only if any are scheduled in that window.
+- Take the prod upgrade window as a late afternoon or evening (US Central) in the week of 2026-12-28 (changed 2026-12-23; originally Sunday 04:00-09:00 UTC). Pause the RF Historic publisher jobs only if any are scheduled in that window.
 - Delete the PITR copy once the dry run is done (decided 2026-12-23; it was deleted at the end of Phase 2). Keep the on-demand backup until it expires.
 - Ship the compose change (Phase 1) only after the prod upgrade (Phase 3). That way local and CI never test a newer engine than prod, and a failed upgrade doesn't leave `master` ahead of prod.
 
@@ -138,7 +138,7 @@ Run with `az` from an authenticated shell. Server, resource group and copy names
 ## Phase 3: Production Upgrade (AC3)
 
 ### Steps
-- [ ] Schedule the upgrade for Sunday 04:00-09:00 UTC. Post a notice to the QE channel with the expected downtime from the Phase 2 dry run.
+- [ ] Schedule the upgrade for a late afternoon or evening (US Central) in the week of 2026-12-28, which is expected to be quiet. Avoid the Data Sync runs at 13:00 and 17:00. If the backup is more than a day old, take a fresh one first. Post a notice to the QE channel with the expected downtime from the Phase 2 dry run.
 - [ ] Confirm that the Phase 2 on-demand backup is still listed. If more than a day has passed since it was taken, take a fresh one.
 - [ ] Remove `NO_AUTO_CREATE_USER` from prod `sql_mode` (`az mysql flexible-server parameter set -n sql_mode --value "ERROR_FOR_DIVISION_BY_ZERO,NO_ZERO_DATE,NO_ZERO_IN_DATE,STRICT_TRANS_TABLES"`). The upgrade pre-check fails with `ServerVersionUpgradeConditionCheckFailed` otherwise (seen on the copy 2026-12-23). The change is dynamic, with no restart.
 - [ ] Portal → prod → Upgrade → 8.0, target `Standard_D2ds_v4`, Upgrade Success Behavior **Rollback to previous compute tier**. The portal has no separate Validate button.
