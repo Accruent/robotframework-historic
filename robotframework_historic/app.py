@@ -11,7 +11,7 @@ from .args import parse_options
 
 app = Flask(__name__, template_folder="templates")
 app.logger.setLevel(logging.INFO)
-mysql = MySQL(app)
+mysql = MySQL()
 CENTRAL = pytz.timezone("US/Central")
 
 
@@ -598,7 +598,10 @@ def main():
     app.config["MYSQL_PASSWORD"] = args.password
     # This cause issues
     # app.config['MYSQL_CURSORCLASS'] = 'DictCursor'
+    app.config["MYSQL_DB"] = "robothistoric"
+    app.config["MYSQL_CHARSET"] = "utf8"
     app.config["auth_plugin"] = "mysql_native_password"
+    mysql.init_app(app)
 
     letters = string.ascii_letters + string.digits
     salt = "".join(secrets.choice(letters) for i in range(12))
