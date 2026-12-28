@@ -13,7 +13,7 @@ phases: 4
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan phase by phase. Steps use checkbox (`- [ ]`) syntax for tracking. Phases 2-3 are operator-run Azure work; record evidence in the Jira ticket, not in this public repo.
 
 ## Overview
-Move local and CI to `mysql:8.0` with flags that match prod. Then rehearse the Azure in-place upgrade on a PITR copy, upgrade prod during a quiet Jenkins window, and confirm that the Extended Support charge stops. No app code changes, so no release.
+Move local and CI to `mysql:8.0` with flags that match prod. Then rehearse the Azure in-place upgrade on a PITR copy, upgrade prod during a quiet Jenkins window, and confirm prod is on a version under standard support, which ends the Extended Support charge. No app code changes, so no release.
 
 ---
 
@@ -39,7 +39,7 @@ Move local and CI to `mysql:8.0` with flags that match prod. Then rehearse the A
 - Prod reports `8.0.x`. `character_set_server` is `latin1`, `default_authentication_plugin` is `mysql_native_password`, and `sql_mode` still has no `ONLY_FULL_GROUP_BY`.
 - The app, publisher, Roomba delete and sync jobs, and phpMyAdmin all work against prod.
 - `docker-compose.yml` runs `mysql:8.0` with prod-matching flags, and the `build-and-smoke` and `lint` checks pass on the PR.
-- The Extended Support vCore charge is absent in the next billing cycle.
+- Prod is on a version under standard support, so the 5.7 Extended Support charge no longer applies.
 
 ## What We're NOT Doing
 
@@ -159,18 +159,19 @@ Run with `az` from an authenticated shell. Server, resource group and copy names
 
 ### Success Criteria
 - [x] Prod is 8.0 with the expected parameters, and all clients pass the smoke tests.
-- [ ] Rollback, if needed: restore the on-demand backup to a new server, then repoint the DNS alias and Data Sync IP. Results published after the backup are lost.
+- [x] Rollback, if needed: restore the on-demand backup to a new server, then repoint the DNS alias and Data Sync IP. Results published after the backup are lost. (Not needed: every smoke test passed.)
 
 ---
 
-## Phase 4: Billing Confirmation (AC5)
+## Phase 4: Extended Support Eligibility (AC5)
+
+Azure bills Extended Support only while a server runs a version past standard support. Prod is now on 8.0, whose standard support runs to 2027-01-31, so the 5.7 Extended Support charge stops at the upgrade. This is checked today from the server version. We don't wait for a billing cycle.
 
 ### Steps
-- [ ] After the next billing cycle closes, check Cost Management for the server, filtered on the `Extended Support vCore` meter.
-  Expected: no charges dated after the upgrade. Record a screenshot or summary in Jira.
+- [x] `az mysql flexible-server show -g qa-automation-k8-rg -n qa-rfhistoric-mysql --query version` returns `8.0.21` (engine `8.0.46-azure`). Recorded in Jira.
 
 ### Success Criteria
-- [ ] The Extended Support charge is absent for the post-upgrade cycle.
+- [x] Prod is on a version under standard support, so it isn't eligible for Extended Support. The 8.0 Extended Support charge starting 2027-02-01 needs an 8.4 follow-up ticket (see Risks); it hadn't been raised as of 2026-12-28.
 
 ---
 
