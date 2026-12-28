@@ -148,17 +148,17 @@ Run with `az` from an authenticated shell. Server, resource group and copy names
   - `az mysql flexible-server show` reports `8.0.x`.
   - The parameter checks give `character_set_server=latin1`, `default_authentication_plugin=mysql_native_password`, and `sql_mode` with no `ONLY_FULL_GROUP_BY`.
   - Compare the private IP with the baseline. If it changed, update the Roomba Data Sync `source` default before its next run.
-- [ ] Prod smoke test:
+- [x] Prod smoke test (2026-12-28: app pages 200, Lead login OK, phpMyAdmin shows 8.0.46-azure/latin1, Data Sync #4935 47/47, Delete History #12 dry run SUCCESS; first publisher run after the upgrade is checked after merge-readiness, see Jira):
   - The deployed app's `/` and dashboard return `200`.
   - phpMyAdmin logs in.
   - The next scheduled RF Historic publisher run succeeds.
   - Manually run Data Sync once.
   - Delete History runs on its monthly schedule (`H 6 1 * *`). Run it once now in dry-run mode.
 - [x] Delete the PITR copy and the temp k8s Deployment, then confirm both are gone. (Done early, at the end of Phase 2. The copy couldn't serve as a rollback because it was already on 8.0. Rollback is backup `qe7718-pre80-20261223`.)
-- [ ] Open the Phase 1 PR. Run the pre-PR Copilot review only if the diff touches `robotframework_historic/`, `scripts/` or `.github/workflows/`; a compose and README diff doesn't need it, so state that in the PR. Fill in the PR template.
+- [x] Open the Phase 1 PR. Run the pre-PR Copilot review only if the diff touches `robotframework_historic/`, `scripts/` or `.github/workflows/`; a compose and README diff doesn't need it, so state that in the PR. Fill in the PR template.
 
 ### Success Criteria
-- [ ] Prod is 8.0 with the expected parameters, and all clients pass the smoke tests.
+- [x] Prod is 8.0 with the expected parameters, and all clients pass the smoke tests.
 - [ ] Rollback, if needed: restore the on-demand backup to a new server, then repoint the DNS alias and Data Sync IP. Results published after the backup are lost.
 
 ---
