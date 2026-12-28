@@ -3,8 +3,8 @@ date: 2026-12-23
 author: Neil Howell
 domain: dependency-management
 jira: QE-7718
-research: .context/domains/dependency-management/research/2026-12-23-mysql-80-in-place-upgrade.md
-status: ready
+research: .context/domains/dependency-management/research/archive/2026-12-23-mysql-80-in-place-upgrade.md
+status: complete
 phases: 4
 ---
 
@@ -199,6 +199,6 @@ Azure bills Extended Support only while a server runs a version past standard su
 - Docker and docker compose locally, and `uvx` for ruff `0.17.8`.
 
 ## References
-- Research: `.context/domains/dependency-management/research/2026-12-23-mysql-80-in-place-upgrade.md`
+- Research: `.context/domains/dependency-management/research/archive/2026-12-23-mysql-80-in-place-upgrade.md`
 - Prior research: `.context/domains/dependency-management/research/archive/2026-12-08-mysql-57-to-80-upgrade.md` (QE-7716)
 - k8s: `cloudops-qa-azure-ansible-q8/sub_qa_automation/deployments/rfhistoric.yaml`, `historic-phpmyadmin.yaml`
