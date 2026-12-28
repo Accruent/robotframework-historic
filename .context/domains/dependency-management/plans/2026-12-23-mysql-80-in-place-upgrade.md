@@ -148,7 +148,7 @@ Run with `az` from an authenticated shell. Server, resource group and copy names
   - `az mysql flexible-server show` reports `8.0.x`.
   - The parameter checks give `character_set_server=latin1`, `default_authentication_plugin=mysql_native_password`, and `sql_mode` with no `ONLY_FULL_GROUP_BY`.
   - Compare the private IP with the baseline. If it changed, update the Roomba Data Sync `source` default before its next run.
-- [x] Prod smoke test (2026-12-28: app pages 200, Lead login OK, phpMyAdmin shows 8.0.46-azure/latin1, Data Sync #4935 47/47, Delete History #12 dry run SUCCESS; first publisher run after the upgrade is checked after merge-readiness, see Jira):
+- [x] Prod smoke test (2026-12-28: app pages 200, Lead login OK, phpMyAdmin shows 8.0.46-azure/latin1, Data Sync #4935 47/47, Delete History #12 dry run SUCCESS; publisher: Campus Ellucian #397 wrote execution 597 to emscampus at 17:45 UTC):
   - The deployed app's `/` and dashboard return `200`.
   - phpMyAdmin logs in.
   - The next scheduled RF Historic publisher run succeeds.
