@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 import pytest
 
 from conftest import SEED_DBS
@@ -64,3 +67,13 @@ def test_dashboard_redirects_without_full_data(client, db, target):
 @pytest.mark.parametrize("db", EID_DBS)
 def test_execution_page_200(client, db, path, first_eid):
     assert_ok(client.get(f"/{db}/{path}/{first_eid}"))
+
+
+def test_app_module_imports_without_mysql_config():
+    result = subprocess.run(
+        [sys.executable, "-c", "import robotframework_historic.app"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "cannot be None" not in result.stderr

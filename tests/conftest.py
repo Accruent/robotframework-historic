@@ -60,17 +60,20 @@ def login_as(client, role, email="pytest@local"):
 @pytest.fixture(scope="session")
 def app_config():
     wait_for_db()
-    from robotframework_historic.app import app
+    from robotframework_historic.app import app, mysql
 
     app.config.update(
         MYSQL_HOST=DB_HOST,
         MYSQL_PORT=DB_PORT,
         MYSQL_USER=DB_USER,
         MYSQL_PASSWORD=DB_PASSWORD,
+        MYSQL_DB="robothistoric",
+        MYSQL_CHARSET="utf8",
         TESTING=True,
     )
     app.config["auth_plugin"] = "mysql_native_password"
     app.secret_key = "pytest"
+    mysql.init_app(app)
     return app
 
 
