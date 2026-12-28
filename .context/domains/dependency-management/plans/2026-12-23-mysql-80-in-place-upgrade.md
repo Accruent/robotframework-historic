@@ -138,13 +138,13 @@ Run with `az` from an authenticated shell. Server, resource group and copy names
 ## Phase 3: Production Upgrade (AC3)
 
 ### Steps
-- [ ] Schedule the upgrade for a late afternoon or evening (US Central) in the week of 2026-12-28, which is expected to be quiet. Avoid the Data Sync runs at 13:00 and 17:00. If the backup is more than a day old, take a fresh one first. Post a notice to the QE channel with the expected downtime from the Phase 2 dry run.
-- [ ] Confirm that the Phase 2 on-demand backup is still listed. If more than a day has passed since it was taken, take a fresh one.
-- [ ] Remove `NO_AUTO_CREATE_USER` from prod `sql_mode` (`az mysql flexible-server parameter set -n sql_mode --value "ERROR_FOR_DIVISION_BY_ZERO,NO_ZERO_DATE,NO_ZERO_IN_DATE,STRICT_TRANS_TABLES"`). The upgrade pre-check fails with `ServerVersionUpgradeConditionCheckFailed` otherwise (seen on the copy 2026-12-23). The change is dynamic, with no restart.
-- [ ] Portal → prod → Upgrade → 8.0, target `Standard_D2ds_v4`, Upgrade Success Behavior **Rollback to previous compute tier**. The portal has no separate Validate button.
-- [ ] Confirm prod is back on `Standard_B2s`. A failed attempt leaves the server on `D2ds_v4`; if that happens, scale it back with `az mysql flexible-server update --tier Burstable --sku-name Standard_B2s`.
-- [ ] Reset the charset immediately: the upgrade changes `character_set_server` to `UTF8MB4` (seen on the copy). Run `parameter set -n character_set_server --value latin1` and `-n collation_server --value latin1_swedish_ci`, both dynamic.
-- [ ] Verify the result:
+- [x] Schedule the upgrade (done 2026-12-28 11:00-13:00 CST). Avoid the Data Sync runs at 13:00 and 17:00. If the backup is more than a day old, take a fresh one first. Post a notice to the QE channel with the expected downtime from the Phase 2 dry run.
+- [x] Confirm that the Phase 2 on-demand backup is still listed. If more than a day has passed since it was taken, take a fresh one. (Fresh backup qe7718-pre80-20261228, 16:08 UTC.)
+- [x] Remove `NO_AUTO_CREATE_USER` from prod `sql_mode` (`az mysql flexible-server parameter set -n sql_mode --value "ERROR_FOR_DIVISION_BY_ZERO,NO_ZERO_DATE,NO_ZERO_IN_DATE,STRICT_TRANS_TABLES"`). The upgrade pre-check fails with `ServerVersionUpgradeConditionCheckFailed` otherwise (seen on the copy 2026-12-23). The change is dynamic, with no restart.
+- [x] Portal → prod → Upgrade → 8.0, target `Standard_D2ds_v4`, Upgrade Success Behavior **Rollback to previous compute tier**. The portal has no separate Validate button.
+- [x] Confirm prod is back on `Standard_B2s`. (It went back automatically.) A failed attempt leaves the server on `D2ds_v4`; if that happens, scale it back with `az mysql flexible-server update --tier Burstable --sku-name Standard_B2s`.
+- [x] Reset the charset immediately: the upgrade changes `character_set_server` to `UTF8MB4` (seen on the copy). Run `parameter set -n character_set_server --value latin1` and `-n collation_server --value latin1_swedish_ci`, both dynamic.
+- [x] Verify the result:
   - `az mysql flexible-server show` reports `8.0.x`.
   - The parameter checks give `character_set_server=latin1`, `default_authentication_plugin=mysql_native_password`, and `sql_mode` with no `ONLY_FULL_GROUP_BY`.
   - Compare the private IP with the baseline. If it changed, update the Roomba Data Sync `source` default before its next run.
