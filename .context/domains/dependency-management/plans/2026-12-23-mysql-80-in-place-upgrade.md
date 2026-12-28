@@ -43,7 +43,7 @@ Move local and CI to `mysql:8.0` with flags that match prod. Then rehearse the A
 
 ## What We're NOT Doing
 
-- No 8.0 → 8.4 upgrade (see Risks: 8.0 Extended Support starts 2027-02-01). That needs a follow-up ticket.
+- No 8.0 → 8.4 upgrade (see Risks: 8.0 Extended Support starts 2027-02-01). That's QE-7719.
 - No change to the dashboard SQL, the connection config, or the scripts' `charset='utf8'`.
 - No k8s manifest changes, because the in-place upgrade keeps the server name.
 - No version bump or release, because the app image doesn't change.
@@ -171,7 +171,7 @@ Azure bills Extended Support only while a server runs a version past standard su
 - [x] `az mysql flexible-server show -g qa-automation-k8-rg -n qa-rfhistoric-mysql --query version` returns `8.0.21` (engine `8.0.46-azure`). Recorded in Jira.
 
 ### Success Criteria
-- [x] Prod is on a version under standard support, so it isn't eligible for Extended Support. The 8.0 Extended Support charge starting 2027-02-01 needs an 8.4 follow-up ticket (see Risks); it hadn't been raised as of 2026-12-28.
+- [x] Prod is on a version under standard support, so it isn't eligible for Extended Support. The 8.0 Extended Support charge starting 2027-02-01 is covered by QE-7719 (8.0 → 8.4; see Risks).
 
 ---
 
@@ -187,7 +187,7 @@ Azure bills Extended Support only while a server runs a version past standard su
 5. **CI initialization timing:** 8.0's first start is slower than 5.7's. Watch the curl wait in `pr-build.yml:43-44`.
 
 ## Risks
-- **8.0 Extended Support starts 2027-02-01.** AC5's charge stops for about one cycle, then returns at the 8.0 rate unless an 8.4 upgrade follows. Raise a follow-up ticket for 8.4.
+- **8.0 Extended Support starts 2027-02-01.** AC5's charge stops for about one cycle, then returns at the 8.0 rate unless an 8.4 upgrade follows. The 8.4 upgrade is QE-7719.
 - **Subnet capacity:** the `/29` leaves one spare IP after the copy. If it's full, the fallback is a public-access copy behind tight firewall rules. That copy exposes prod data briefly, so delete it immediately. No identified path needs DevOps.
 - **Irreversible:** rollback is a restore, and data published after the backup is lost. Mitigated by the quiet window and a fresh backup.
 - **Downtime is unknown** until the dry run. B2s moves to General Purpose for the duration of the upgrade.
