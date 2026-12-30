@@ -96,7 +96,7 @@ UI state that cannot be verified via HTTP status codes alone:
 
 ```
 Service        Port      Purpose
-db             (internal) MySQL 8.0 — accounts db
+db             (internal) MySQL 8.4 — accounts db
 phpmyadmin     8081       DB admin UI
 rfhistoric     5001→5000  Flask app
 ```
