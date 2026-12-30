@@ -3,8 +3,8 @@ date: 2026-12-30
 author: Neil Howell
 domain: observability
 jira: QE-7763
-research: .context/domains/observability/research/2026-12-30-version-system-info.md
-status: active
+research: .context/domains/observability/research/archive/2026-12-30-version-system-info.md
+status: complete
 phases: 5
 ---
 
@@ -240,15 +240,15 @@ Add a home page footer that shows the version, commit, build date and "running s
 
 ## Phase 5: Pre-PR review, bookkeeping and draft PR
 
-- [ ] Run VS Code "Review changes" or CLI `/review` on the branch diff against `master`. Start the prompt with: "Read every `.github/instructions/*.instructions.md` file that matches the changed files, and apply its Flag/Accept rules." Fix each finding, or record why it was dismissed for the PR description.
-- [ ] Final run: `docker compose up -d db; docker compose --profile test run --rm tests` → all pass. Then `uvx ruff@0.17.8 check .; uvx ruff@0.17.8 format --check .` → both pass. Tear down with `docker compose --profile test down -v`.
-- [ ] Bookkeeping: tick every checkbox in this plan (including this one), and set `status: complete` in this plan's and the research doc's front matter. Then `git mv` both into `archive/` subfolders (`.context/domains/observability/plans/archive/` and `.context/domains/observability/research/archive/`), and update the `research:` path in this plan. Commit: `docs(QE-7763): archive completed plan and research`.
-- [ ] Push: `gh auth switch -u neiljhowell`, `git push -u origin QE-7763`.
-- [ ] Still as `neiljhowell`, open a **draft** PR with `gh pr create --draft --base master --title "QE-7763: Show running version and system info, with MySQL support alert"` and a body that follows `.github/pull_request_template.md`. Set `Jira: QE-7763`, give a summary of the changes, list the exact pytest and ruff commands with their results, and add any dismissed review findings. Tick the Copilot review checkbox. Then run `gh auth switch -u Neil-Howell_fortive`.
-- [ ] Confirm `lint`, `build-and-smoke`, `analyze (python)` and `analyze (actions)` pass on the PR.
+- [x] Run VS Code "Review changes" or CLI `/review` on the branch diff against `master`. Start the prompt with: "Read every `.github/instructions/*.instructions.md` file that matches the changed files, and apply its Flag/Accept rules." Fix each finding, or record why it was dismissed for the PR description.
+- [x] Final run: `docker compose up -d db; docker compose --profile test run --rm tests` → all pass. Then `uvx ruff@0.17.8 check .; uvx ruff@0.17.8 format --check .` → both pass. Tear down with `docker compose --profile test down -v`.
+- [x] Bookkeeping: tick every checkbox in this plan (including this one), and set `status: complete` in this plan's and the research doc's front matter. Then `git mv` both into `archive/` subfolders (`.context/domains/observability/plans/archive/` and `.context/domains/observability/research/archive/`), and update the `research:` path in this plan. Commit: `docs(QE-7763): archive completed plan and research`.
+- [x] Push: `gh auth switch -u neiljhowell`, `git push -u origin QE-7763`.
+- [x] Still as `neiljhowell`, open a **draft** PR with `gh pr create --draft --base master --title "QE-7763: Show running version and system info, with MySQL support alert"` and a body that follows `.github/pull_request_template.md`. Set `Jira: QE-7763`, give a summary of the changes, list the exact pytest and ruff commands with their results, and add any dismissed review findings. Tick the Copilot review checkbox. Then run `gh auth switch -u Neil-Howell_fortive`.
+- [x] Confirm `lint`, `build-and-smoke`, `analyze (python)` and `analyze (actions)` pass on the PR.
 
 ### Success Criteria
-- [ ] The draft PR is open and its checks pass.
+- [x] The draft PR is open and its checks pass.
 
 ---
 
