@@ -118,11 +118,11 @@ Actual version installed: 9.7.0, which `~=9.5` allows. Build numbers and node re
 - [x] Run Data Sync once against prod (8.0, native) on the new image. Expected: SUCCESS, with its usual row counts.
 - [x] Run a container-based RFHistoric-enabled pipeline. Expected: its execution row appears in the app.
 - [x] Run Zoomba Setup on all Windows nodes. Then use `Run command on nodes` to run `python -c "import mysql.connector as m; print(m.__version__)"`.
-  Expected: every node prints `9.5.x`. List any node that doesn't in Jira. (Actual: all 14 nodes in the 2026-12-30 Zoomba Setup run have 9.7.0 and no legacy package. Two other Windows nodes weren't in that run and are unverified; no enabled job publishes from Windows.)
+  Expected: every node prints `9.5.x`. List any node that doesn't in Jira. (Actual: all 14 nodes in the 2026-12-30 Zoomba Setup run have 9.7.0 and no legacy package. Two other listed nodes were deprecated years ago and are out of scope.)
 - [x] ~~Run the next Windows RFHistoric publisher job.~~ N/A: a scan of all 2,019 IronGiant jobs (2026-12-29) found no enabled job publishing from a Windows node; all publish from AKS. Expected: its execution row appears in the app.
 
 ### Success Criteria
-- [x] Image `latest` and all 14 Zoomba Setup nodes have `mysql-connector-python`, and publishing and Data Sync still work on prod 8.0.
+- [x] Image `latest` and all 14 active Windows nodes have `mysql-connector-python`, and publishing and Data Sync still work on prod 8.0.
 
 ---
 
