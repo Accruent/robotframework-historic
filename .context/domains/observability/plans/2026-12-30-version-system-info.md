@@ -200,19 +200,19 @@ Add a home page footer that shows the version, commit, build date and "running s
 - Modify: `.github/workflows/pr-build.yml` (smoke `check` list)
 
 ### Steps
-- [ ] `Dockerfile`: after `RUN pip install .` (so the pip layer stays cached), add `ARG GIT_COMMIT=""`, `ARG BUILD_DATE=""` and `ENV GIT_COMMIT=${GIT_COMMIT} BUILD_DATE=${BUILD_DATE}`.
-- [ ] `build-and-publish.yml` "Build Docker image": add `--build-arg GIT_COMMIT=${{ github.sha }}` and `--build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)` to `docker build`. Add a `**Commit:** ${{ github.sha }}` line to the Summary step. For both triggers (push to master and merged PR), `github.sha` is the master commit.
-- [ ] `pr-build.yml` smoke: add `check /system 403`.
-- [ ] Commit: `build(QE-7763): stamp commit and build date into the image`
+- [x] `Dockerfile`: after `RUN pip install .` (so the pip layer stays cached), add `ARG GIT_COMMIT=""`, `ARG BUILD_DATE=""` and `ENV GIT_COMMIT=${GIT_COMMIT} BUILD_DATE=${BUILD_DATE}`.
+- [x] `build-and-publish.yml` "Build Docker image": add `--build-arg GIT_COMMIT=${{ github.sha }}` and `--build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)` to `docker build`. Add a `**Commit:** ${{ github.sha }}` line to the Summary step. For both triggers (push to master and merged PR), `github.sha` is the master commit.
+- [x] `pr-build.yml` smoke: add `check /system 403`.
+- [x] Commit: `build(QE-7763): stamp commit and build date into the image`
 
 ### Validation
-- [ ] Unstamped: `docker compose build rfhistoric; docker compose up -d`. The home page footer shows `build dev`.
-- [ ] Stamped: `docker compose build --build-arg GIT_COMMIT=$(git rev-parse HEAD) --build-arg BUILD_DATE=$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) rfhistoric; docker compose up -d rfhistoric`. The footer shows `build <first 7 of HEAD>`, linked to the GitHub commit, and a `built` time in Central (AC1).
-- [ ] `docker compose exec rfhistoric printenv GIT_COMMIT` → the full SHA.
-- [ ] Tear down: `docker compose --profile test down -v`. `docker compose ps -a` is empty.
+- [x] Unstamped: `docker compose build rfhistoric; docker compose up -d`. The home page footer shows `build dev`.
+- [x] Stamped: `docker compose build --build-arg GIT_COMMIT=$(git rev-parse HEAD) --build-arg BUILD_DATE=$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) rfhistoric; docker compose up -d rfhistoric`. The footer shows `build <first 7 of HEAD>`, linked to the GitHub commit, and a `built` time in Central (AC1).
+- [x] `docker compose exec rfhistoric printenv GIT_COMMIT` → the full SHA.
+- [x] Tear down: `docker compose --profile test down -v`. `docker compose ps -a` is empty.
 
 ### Success Criteria
-- [ ] Stamped and unstamped builds both render correctly. The workflow diff passes both build args (AC1).
+- [x] Stamped and unstamped builds both render correctly. The workflow diff passes both build args (AC1).
 
 ---
 
