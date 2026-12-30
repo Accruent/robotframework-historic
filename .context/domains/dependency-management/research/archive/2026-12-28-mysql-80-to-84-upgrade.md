@@ -14,7 +14,7 @@ status: complete
 What do we need to know to fix QE-7719: replace the publisher's legacy `mysql-connector` 2.2.9, upgrade the RF Historic Azure MySQL server from 8.0 to 8.4, move accounts to `caching_sha2_password`, and move `docker-compose.yml` to `mysql:8.4`?
 
 ### Summary
-This is Step 2 of the plan in QE-7716 ([2026-12-08-mysql-57-to-80-upgrade.md](archive/2026-12-08-mysql-57-to-80-upgrade.md) §Potential Approaches). QE-7718 ([2026-12-23-mysql-80-in-place-upgrade.md](archive/2026-12-23-mysql-80-in-place-upgrade.md)) is done in this repo: `docker-compose.yml:6-7` now runs `mysql:8.0` with prod-matching flags, including `--default-authentication-plugin=mysql_native_password`. MySQL 8.4 removed that server option. The app uses `flask-mysqldb` 3.0 over `mysqlclient`, and its `auth_plugin` config key is inert. Prod now runs `8.0.46-azure`. Its server default auth and all 6 user accounts still use `mysql_native_password`. The publisher (parser `master`) still pins `mysql-connector` 2.2.9, which fails on 8.4 (QE-7716 §11). The Jenkins `robot_jenkins_executor` image also ships 2.2.9 through the parser, so the Roomba Data Sync job uses the same legacy driver. Delete History uses PyMySQL 1.2.4 with `cryptography`.
+This is Step 2 of the plan in QE-7716 ([2026-12-08-mysql-57-to-80-upgrade.md](2026-12-08-mysql-57-to-80-upgrade.md) §Potential Approaches). QE-7718 ([2026-12-23-mysql-80-in-place-upgrade.md](2026-12-23-mysql-80-in-place-upgrade.md)) is done in this repo: `docker-compose.yml:6-7` now runs `mysql:8.0` with prod-matching flags, including `--default-authentication-plugin=mysql_native_password`. MySQL 8.4 removed that server option. The app uses `flask-mysqldb` 3.0 over `mysqlclient`, and its `auth_plugin` config key is inert. Prod now runs `8.0.46-azure`. Its server default auth and all 6 user accounts still use `mysql_native_password`. The publisher (parser `master`) still pins `mysql-connector` 2.2.9, which fails on 8.4 (QE-7716 §11). The Jenkins `robot_jenkins_executor` image also ships 2.2.9 through the parser, so the Roomba Data Sync job uses the same legacy driver. Delete History uses PyMySQL 1.2.4 with `cryptography`.
 
 ---
 
@@ -95,7 +95,7 @@ Names and addresses are kept out of this public repo; see the Jira ticket.
 - Across Accruent and Accruent-Hub, the only other users are OWASP ZAP Historic:
   - Accruent/owasp-zap-historic-parser: `requirements.txt:5` pins `mysql-connector~=2.2.9`, and `owasp_zap_historical.py:369-373` connects with `passwd=`.
   - Roomba `Roomba/Helpers/Scripts/owasp_zap_historical.py:215-219` has the same connect call.
-- ZAP has 10 `*owaspzap` schemas on the same server, with the newest row dated 2022-10-20. It uses the `ozhsvcselenium` account.
+- ZAP has 10 `*owaspzap` schemas on the same server, with the newest row dated 2022-10-20. It uses its own service account (name in Jira).
 - ZAP was dropped company-wide in 2022 (moved to Veracode). It's absent from Roomba `Packages.py`, from the executor image's `requirements.txt`, and from the image's installed packages. It is **out of scope**.
 - Parser tests: `test/db_test.py:18` asserts the `passwd=` argument. `test/rfhistoricparser_test.py` patches `mysql.connector.connect`.
 

@@ -52,7 +52,7 @@ Replace the publisher's legacy `mysql-connector` 2.2.9 with `mysql-connector-pyt
 - No change to the publisher's error handling (`connect_to_mysql_db` still returns `None` on error) or its SQL.
 - No k8s manifest changes; the in-place upgrade keeps the server name.
 - No 9.x work.
-- No OWASP ZAP work. The company moved to Veracode in 2022. Out of scope: Accruent/owasp-zap-historic-parser (pins `mysql-connector~=2.2.9`), Roomba `Roomba/Helpers/Scripts/owasp_zap_historical.py`, the `ozhistoric` pod, and its 10 `*owaspzap` schemas (last write 2022-10-20). ZAP is not in Roomba `Packages.py` or the executor image. The `ozhsvcselenium` account still moves to sha2 with the rest, and ZAP isn't expected to connect afterwards.
+- No OWASP ZAP work. The company moved to Veracode in 2022. Out of scope: Accruent/owasp-zap-historic-parser (pins `mysql-connector~=2.2.9`), Roomba `Roomba/Helpers/Scripts/owasp_zap_historical.py`, the `ozhistoric` pod, and its 10 `*owaspzap` schemas (last write 2022-10-20). ZAP is not in Roomba `Packages.py` or the executor image. The ZAP service account still moves to sha2 with the rest, and ZAP isn't expected to connect afterwards.
 
 ---
 
@@ -69,8 +69,8 @@ Replace the publisher's legacy `mysql-connector` 2.2.9 with `mysql-connector-pyt
 **My calls (correct me if wrong):**
 - The parser uses `mysql-connector-python~=9.5` with no upper pin beyond the compatible-release operator. It passes `password=` instead of the deprecated `passwd=`. It bumps the parser to `0.3.0` and publishes GitHub release `v0.3.0` from the release-drafter draft (decided 2026-12-29). There's no PyPI publish, because both rollout paths install from git `master`.
 - The parser repo is in the Accruent org, so push with gh user `neiljhowell` and switch back to `Neil-Howell_fortive` afterwards.
-- `newuser` is treated like any other account: it moves to sha2 and isn't deleted. Account cleanup is out of scope.
-- Account passwords for `ALTER USER` come from Vault and the k8s secret (`azure-secret-fs`). They're never written to this repo or to Jira.
+- The unused legacy account is treated like any other: it moves to sha2 and isn't deleted. Account cleanup is out of scope.
+- Account passwords for `ALTER USER` come from Vault and the k8s secret. They're never written to this repo or to Jira.
 - Smoke test the copy the same way as QE-7718: a temp k8s Deployment for the app and phpMyAdmin, a Windows Jenkins node for the publisher, and Data Sync and Delete History pointed at the copy.
 - Ship the compose change (Phase 5) only after the prod upgrade, so CI never tests a newer engine than prod.
 
@@ -107,6 +107,8 @@ Replace the publisher's legacy `mysql-connector` 2.2.9 with `mysql-connector-pyt
 
 ## Phase 2: Rollout (Roomba image and Zoomba Setup; AC1, AC2)
 
+Actual version installed: 9.7.0, which `~=9.5` allows. Build numbers and node results are in Jira.
+
 ### Steps
 - [x] Run Roomba `docker-build.yml` via `workflow_dispatch` with a non-`latest` validation tag. In the built image, check:
   - `python -c "import mysql.connector as m; print(m.__version__)"` prints `9.5.x`.
@@ -116,11 +118,11 @@ Replace the publisher's legacy `mysql-connector` 2.2.9 with `mysql-connector-pyt
 - [x] Run Data Sync once against prod (8.0, native) on the new image. Expected: SUCCESS, with its usual row counts.
 - [x] Run a container-based RFHistoric-enabled pipeline. Expected: its execution row appears in the app.
 - [x] Run Zoomba Setup on all Windows nodes. Then use `Run command on nodes` to run `python -c "import mysql.connector as m; print(m.__version__)"`.
-  Expected: every node prints `9.5.x`. List any node that doesn't in Jira.
+  Expected: every node prints `9.5.x`. List any node that doesn't in Jira. (Actual: all 14 nodes in the 2026-12-30 Zoomba Setup run have 9.7.0 and no legacy package. Two other Windows nodes weren't in that run and are unverified; no enabled job publishes from Windows.)
 - [x] ~~Run the next Windows RFHistoric publisher job.~~ N/A: a scan of all 2,019 IronGiant jobs (2026-12-29) found no enabled job publishing from a Windows node; all publish from AKS. Expected: its execution row appears in the app.
 
 ### Success Criteria
-- [x] Image `latest` and all Windows nodes have `mysql-connector-python`, and publishing and Data Sync still work on prod 8.0.
+- [x] Image `latest` and all 14 Zoomba Setup nodes have `mysql-connector-python`, and publishing and Data Sync still work on prod 8.0.
 
 ---
 
@@ -139,8 +141,8 @@ Run with `az`. Names come from Jira.
 - [x] On the copy:
   - Reset `character_set_server=latin1` and `collation_server=latin1_swedish_ci` if they changed.
   - Record the full `az mysql flexible-server parameter list` names that contain `auth` or `native`. This answers which auth parameters Azure exposes on 8.4.
-- [x] On the copy, move every account to sha2: `ALTER USER '<u>'@'<h>' IDENTIFIED WITH caching_sha2_password BY '<password>';`. svcselenium and ozhsvcselenium (used by the running `owaspzaphistoric-depl`) reuse their shared current password from the app pod env. newuser and qaops get random passwords that are never stored, because their current passwords were intentionally not kept (decided 2026-12-29). qaops can still be reset with `az ... update --admin-password`.
-- [x] Smoke test the copy over the no-TLS path (2026-12-29: all pass; Windows publisher N/A, as no enabled job publishes from Windows; `/rf_full_data/dashboard` 500s on prod too because the schema doesn't exist, which is pre-existing; Data Sync full run skipped by decision, and qaops sha2 login verified via the temp Jenkins job instead):
+- [x] On the copy, move every account to sha2: `ALTER USER '<u>'@'<h>' IDENTIFIED WITH caching_sha2_password BY '<password>';`. The service accounts keep their current passwords. The other accounts get random passwords that are never stored (decided 2026-12-29). Per-account details are in Jira.
+- [x] Smoke test the copy over the no-TLS path (2026-12-29: all pass; Windows publisher N/A, as no enabled job publishes from Windows; `/rf_full_data/dashboard` 500s on prod too because the schema doesn't exist, which is pre-existing; Data Sync full run skipped by decision, and the Data Sync account's sha2 login verified via a temp Jenkins job instead):
   - **App:** temp Deployment `rfhistoric-qe7719` with `SQLHOST` set to the copy. `/`, `/rf_full_data/dashboard` and one project dashboard return `200`, and Lead login works.
   - **phpMyAdmin:** logs in and browses `TB_EXECUTION`.
   - **Publisher, Windows:** runs `rfhistoricparser` twice.
@@ -168,8 +170,8 @@ Run with `az`. Names come from Jira.
 - [x] (10:00-10:16 CST, 16 min; now 8.4.9-azure, B2s, Ready) Upgrade prod to 8.4. The CLI has no rollback-compute-tier option, so scale to `Standard_D2ds_v4`, upgrade, and scale back to `Standard_B2s`, as in the dry run (~13.6 min). Reset `character_set_server` and `collation_server` to latin1 if they changed.
 - [x] **Path A:** run the Phase 3 `ALTER USER` statements for every prod account.
   **Path B:** turn on the native-password parameter before or during the upgrade. Then, once Phase 2 is confirmed, run `ALTER USER` for every account and turn the parameter off.
-- [x] svcselenium and ozhsvcselenium reuse their shared current password in `ALTER USER`. newuser gets a random, unstored password (its password was intentionally not kept). qaops keeps its Jenkins-stored password: run the temp Jenkins job "QE-7719 qaops sha2 migrate" with prod `host` and `mode=migrate` (it uses credential `RFHistoric-SQL-Password`), then delete the job. Record in Jira which accounts got new passwords, never the values.
-- [x] Verify the result (8.4.9, latin1/latin1_swedish_ci, lctn=1, sql_mode = baseline, all 6 accounts sha2, IP unchanged 10.196.174.4):
+- [x] The service accounts and the Data Sync account keep their current passwords; the Data Sync account is migrated by a temp Jenkins job, which is then deleted. The unused legacy account gets a random, unstored password. Per-account details are in Jira. Record in Jira which accounts got new passwords, never the values.
+- [x] Verify the result (8.4.9, latin1/latin1_swedish_ci, lctn=1, sql_mode = baseline, all 6 accounts sha2, private IP unchanged; see Jira):
   - `az ... show` reports `8.4.x`.
   - Parameters are latin1, `lower_case_table_names=1`, and `sql_mode` matches the baseline.
   - Every row in `mysql.user` (excluding `mysql.*` and `azure*`) is `caching_sha2_password`.
@@ -178,7 +180,8 @@ Run with `az`. Names come from Jira.
 
 ### Success Criteria
 - [x] Prod is on 8.4 with the expected parameters, all accounts are sha2, and all six checks pass.
-- [ ] Rollback, if needed. The parser and the executor image stay as they are, because Phases 1-2 proved the new driver works on 8.0 with `mysql_native_password`.
+
+**Rollback reference (not needed; the upgrade succeeded).** The parser and the executor image stay as they are, because Phases 1-2 proved the new driver works on 8.0 with `mysql_native_password`.
   1. Restore `qe7719-pre84-<date>` to a new server (8.0, native accounts, pre-upgrade passwords). Results published after the backup are lost.
   2. Repoint the DNS alias used by the k8s app and phpMyAdmin to the new server, and update the Data Sync `source` default to its private IP.
   3. Revert any password recorded as changed in the Phase 4 password step to its old value in Vault, the k8s secret, and the Jenkins credentials.
@@ -242,7 +245,7 @@ Run with `az`. Names come from Jira.
 ## External Dependencies
 - Accruent/robotframework-historic-parser (gh user `neiljhowell`). Accruent-Hub/cloudops-qa-automation-framework-roomba (`docker-build.yml`, `Packages.py`).
 - Jenkins IronGiant: Zoomba Setup, `Run command on nodes`, the Data Sync and Delete History pipelines, and RFHistoric-enabled jobs.
-- `az` CLI and the portal on the prod server. `kubectl` on `legion-historic`. Vault for account passwords.
+- `az` CLI and the portal on the prod server. `kubectl` on the RF Historic cluster. Vault for account passwords.
 - Local Docker, and `uvx` for ruff `0.17.8`.
 
 ## References
