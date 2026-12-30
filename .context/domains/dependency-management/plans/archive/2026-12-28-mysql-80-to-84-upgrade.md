@@ -216,7 +216,7 @@ Run with `az`. Names come from Jira.
 - [x] Open the PR with the template filled in. The diff is compose, README and `.context`, so state in the PR that the pre-PR Copilot review isn't required.
 
 ### Success Criteria
-- [ ] `build-and-smoke` and `lint` pass on the PR.
+- [x] `build-and-smoke` and `lint` pass on the PR.
 
 ---
 
