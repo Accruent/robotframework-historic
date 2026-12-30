@@ -1,8 +1,11 @@
 import datetime
 from datetime import date
 
+import MySQLdb
 import pytest
 
+import robotframework_historic.app as app_module
+import robotframework_historic.system_info as system_info
 from robotframework_historic.system_info import (
     build_info,
     months_before,
@@ -71,3 +74,69 @@ def test_build_info_bad_date(monkeypatch):
 def test_safe_returns_unknown():
     assert safe(lambda: 1 / 0) == "unknown"
     assert safe(lambda: 5) == 5
+
+
+def test_footer_shown_unauthenticated(client):
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert b"running since" in resp.data
+    assert b"build " in resp.data
+
+
+def test_footer_build_dev_without_stamp(client, monkeypatch):
+    monkeypatch.delenv("GIT_COMMIT", raising=False)
+    assert b"build dev" in client.get("/").data
+
+
+@pytest.mark.parametrize("who", ["client", "viewer"])
+def test_footer_hides_mysql_details(request, who):
+    body = request.getfixturevalue(who).get("/").data
+    assert b"MySQL" not in body
+    assert b"8.0." not in body
+
+
+@pytest.mark.parametrize("status,shown", [("red", True), ("ok", False)])
+def test_footer_marker_when_due(client, monkeypatch, status, shown):
+    monkeypatch.setattr(system_info, "mysql_support_status", lambda v, today: status)
+    assert (b"maintenance due" in client.get("/").data) is shown
+
+
+def test_footer_marker_when_version_unreadable(client, monkeypatch):
+    def boom():
+        raise MySQLdb.Error("down")
+
+    monkeypatch.setattr(app_module, "_mysql_version", boom)
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert b"maintenance due" in resp.data
+
+
+def test_system_nav_link_lead_only(request):
+    for who, shown in [("client", False), ("viewer", False), ("lead", True)]:
+        body = request.getfixturevalue(who).get("/").data
+        assert (b'href="/system"' in body) is shown, who
+
+
+def test_system_page_lead(lead):
+    resp = lead.get("/system")
+    assert resp.status_code == 200
+    for text in [
+        b"MySQL",
+        b"8.0.",
+        b"Flask",
+        b"flask-mysqldb",
+        b"Python",
+        b"rf_full_data",
+        b"Azure standard support",
+    ]:
+        assert text in resp.data, text
+
+
+def test_system_page_survives_unreadable_item(lead, monkeypatch):
+    def boom():
+        raise MySQLdb.Error("down")
+
+    monkeypatch.setattr(app_module, "_schema_sizes", boom)
+    resp = lead.get("/system")
+    assert resp.status_code == 200
+    assert b"unknown" in resp.data

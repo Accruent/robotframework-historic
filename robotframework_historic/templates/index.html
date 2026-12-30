@@ -60,6 +60,7 @@
                 {% endif %}
                 {% if session.get('role') == 'lead' %}
                 <a class="btn btn-light text-primary" type=button href="/newdb"><i class="fa fa-plus-circle"></i> <b>New Project</b></a>
+                <a class="btn btn-light text-primary" type=button href="/system"><i class="fa fa-info-circle"></i> <b>System Info</b></a>
                 {% endif %}
             </li>
             </ul>
@@ -103,5 +104,13 @@
             {% endfor %}
         </div>
     </div>
+    <footer class="text-center text-muted small mt-4 mb-2">
+        {% set build = footer.build %}
+        RF Historic v{{ build.version }}
+        &middot; build {% if build.commit_full %}<a href="https://github.com/Accruent/robotframework-historic/commit/{{ build.commit_full }}" target="_blank" rel="noopener noreferrer">{{ build.commit }}</a>{% else %}{{ build.commit }}{% endif %}
+        &middot; built {{ build.build_date.strftime('%b %d %Y %I:%M %p %Z') if build.build_date else 'unknown' }}
+        &middot; running since {{ build.started.strftime('%b %d %Y %I:%M %p %Z') }}
+        {% if footer.maintenance_due %}<span class="badge badge-warning">maintenance due</span>{% endif %}
+    </footer>
 </body>
 </html>

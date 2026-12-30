@@ -157,8 +157,8 @@ Add a home page footer that shows the version, commit, build date and "running s
     - `python_version` (`platform.python_version()`), `flask_version` (`package_version("Flask")`) and `flask_mysqldb_version` (`package_version("flask-mysqldb")`).
 
 ### Steps
-- [ ] Add `("GET", "/system")` to `GUARDED`, and `"/system"` to the `test_lead_allowed_get` paths.
-- [ ] Add these route tests to `tests/test_system_info.py`, using the `client`, `viewer` and `lead` fixtures. Import `robotframework_historic.app as app_module` and `robotframework_historic.system_info as system_info`.
+- [x] Add `("GET", "/system")` to `GUARDED`, and `"/system"` to the `test_lead_allowed_get` paths.
+- [x] Add these route tests to `tests/test_system_info.py`, using the `client`, `viewer` and `lead` fixtures. Import `robotframework_historic.app as app_module` and `robotframework_historic.system_info as system_info`.
   - `test_footer_shown_unauthenticated`: `client.get("/")`, status 200; the body contains `b"running since"` and `b"build "`.
   - `test_footer_build_dev_without_stamp`: `monkeypatch.delenv("GIT_COMMIT", raising=False)` → the body contains `b"build dev"`.
   - `test_footer_hides_mysql_details`, parametrized over the unauthenticated client and the Viewer: the body has no `b"MySQL"` and no `b"8.0."` (the seeded server is `mysql:8.0`).
@@ -167,21 +167,21 @@ Add a home page footer that shows the version, commit, build date and "running s
   - `test_system_nav_link_lead_only`: the Lead home page contains `b'href="/system"'`; the unauthenticated and Viewer pages don't.
   - `test_system_page_lead`: the Lead `GET /system` is 200 and contains `b"MySQL"`, `b"8.0."`, `b"Flask"`, `b"flask-mysqldb"`, `b"Python"`, `b"rf_full_data"` and `b"Azure standard support"` (the 8.0 source).
   - `test_system_page_survives_unreadable_item`: monkeypatch `app_module._schema_sizes` to raise → the Lead `GET /system` is 200 and contains `b"unknown"`.
-- [ ] `docker compose --profile test run --rm tests pytest tests/test_system_info.py tests/test_access_control.py -v` → the new tests FAIL (404 or missing text).
-- [ ] Implement the helpers, the `index()` changes and the `system()` route in `app.py`.
-- [ ] `index.html`:
+- [x] `docker compose --profile test run --rm tests pytest tests/test_system_info.py tests/test_access_control.py -v` → the new tests FAIL (404 or missing text).
+- [x] Implement the helpers, the `index()` changes and the `system()` route in `app.py`.
+- [x] `index.html`:
   - Add a Lead-only `<a class="btn btn-light text-primary" type=button href="/system"><i class="fa fa-info-circle"></i> <b>System Info</b></a>` inside the existing `{% if session.get('role') == 'lead' %}` block next to New Project.
   - Before `</body>`, add `<footer class="text-center text-muted small mt-4 mb-2">` that renders the footer line from Desired End State. Link the short SHA only when `commit_full` is set. Show a missing `build_date` as `unknown`. Show `{% if footer.maintenance_due %}<span class="badge badge-warning">maintenance due</span>{% endif %}`.
-- [ ] Create `system.html`: copy the `<head>` (Bootstrap and font-awesome links and styles) and the nav brand from `index.html`, plus a "Home" button to `/`. Render one Bootstrap table with sections for Build, MySQL, Data and Runtime. Colour the MySQL status badge: `ok` → `badge-success`, `yellow` → `badge-warning`, `red` → `badge-danger`, `unknown` → `badge-secondary`. Show the support end date with its source next to it, for example `Jan 31 2027 (Azure standard support)`, or `unknown`. Don't use `|safe`.
-- [ ] Rerun the same pytest command → all PASS.
-- [ ] Full suite: `docker compose --profile test run --rm tests` → all pass. Record the new total for Phase 4.
-- [ ] `uvx ruff@0.17.8 check .; uvx ruff@0.17.8 format --check .` → both pass.
-- [ ] Commit: `feat(QE-7763): add home footer, maintenance marker and Leads-only system info page`
+- [x] Create `system.html`: copy the `<head>` (Bootstrap and font-awesome links and styles) and the nav brand from `index.html`, plus a "Home" button to `/`. Render one Bootstrap table with sections for Build, MySQL, Data and Runtime. Colour the MySQL status badge: `ok` → `badge-success`, `yellow` → `badge-warning`, `red` → `badge-danger`, `unknown` → `badge-secondary`. Show the support end date with its source next to it, for example `Jan 31 2027 (Azure standard support)`, or `unknown`. Don't use `|safe`.
+- [x] Rerun the same pytest command → all PASS.
+- [x] Full suite: `docker compose --profile test run --rm tests` → all pass. Record the new total for Phase 4.
+- [x] `uvx ruff@0.17.8 check .; uvx ruff@0.17.8 format --check .` → both pass.
+- [x] Commit: `feat(QE-7763): add home footer, maintenance marker and Leads-only system info page`
 
 ### Success Criteria
 
 #### Automated Verification
-- [ ] `/system` returns 403 for unauthenticated and Viewer sessions and 200 for Leads. The footer marker and hiding tests pass (AC2, AC3, AC4, AC5).
+- [x] `/system` returns 403 for unauthenticated and Viewer sessions and 200 for Leads. The footer marker and hiding tests pass (AC2, AC3, AC4, AC5).
 
 #### Manual Verification (unauthenticated first)
 - [ ] `docker compose build rfhistoric; docker compose up -d`
