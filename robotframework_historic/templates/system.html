@@ -1,0 +1,65 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link href="https://img.icons8.com/cotton/64/000000/time-machine.png" rel="shortcut icon" type="image/x-icon"/>
+    <title>RF Historic - System Info</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+    <style>
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            font-weight: 300;
+            background: -moz-linear-gradient(right,  #04455D 0%, #38113D 100%);
+            background: -webkit-gradient(linear, right top, left top, from(#04455D), to(#38113D));
+            color: rgb(22, 0, 0);
+        }
+        .box { padding: 80px 0px 30px; }
+    </style>
+</head>
+
+<body>
+    {% set fmt = '%b %d %Y %I:%M %p %Z' %}
+    {% set badge = {'ok': 'badge-success', 'yellow': 'badge-warning', 'red': 'badge-danger'} %}
+    <nav class="navbar fixed-top navbar-expand-md custom-navbar navbar-dark">
+        <p class="navbar-brand">RF Historic</p>
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item">
+                <a class="btn btn-light text-primary" type=button href="/"><i class="fa fa-home"></i> <b>Home</b></a>
+            </li>
+        </ul>
+    </nav>
+    <div class="container box">
+        <table class="table table-sm table-light">
+            <tbody>
+                <tr class="table-active"><th colspan="2">Build</th></tr>
+                <tr><td>Version</td><td>{{ build.version }}</td></tr>
+                <tr><td>Commit</td><td>{% if build.commit_full %}<a href="https://github.com/Accruent/robotframework-historic/commit/{{ build.commit_full }}" target="_blank" rel="noopener noreferrer">{{ build.commit }}</a>{% else %}{{ build.commit }}{% endif %}</td></tr>
+                <tr><td>Built</td><td>{{ build.build_date.strftime(fmt) if build.build_date else 'unknown' }}</td></tr>
+                <tr><td>Running since</td><td>{{ build.started.strftime(fmt) }}</td></tr>
+
+                <tr class="table-active"><th colspan="2">MySQL</th></tr>
+                <tr><td>MySQL version</td><td>{{ mysql_version }}</td></tr>
+                <tr><td>Support status</td><td><span class="badge {{ badge.get(mysql_status, 'badge-secondary') }}">{{ mysql_status }}</span></td></tr>
+                <tr><td>Support ends</td><td>{% if mysql_support_end %}{{ mysql_support_end.date.strftime('%b %d %Y') }} ({{ mysql_support_end.source }}){% else %}unknown{% endif %}</td></tr>
+
+                <tr class="table-active"><th colspan="2">Data</th></tr>
+                <tr><td>Last result received</td><td>{{ last_result.strftime(fmt) if last_result is not string and last_result else (last_result or 'unknown') }}</td></tr>
+                <tr><td>Projects</td><td>{{ project_count }}</td></tr>
+                <tr><td>Total database size</td><td>{{ total_size_mb }}{% if total_size_mb != 'unknown' %} MB{% endif %}</td></tr>
+                <tr><td>Largest projects</td><td>
+                    {% if top_projects == 'unknown' %}unknown{% else %}
+                    {% for name, size in top_projects %}{{ name }} ({{ size }} MB){% if not loop.last %}<br>{% endif %}{% endfor %}
+                    {% endif %}
+                </td></tr>
+
+                <tr class="table-active"><th colspan="2">Runtime</th></tr>
+                <tr><td>Python</td><td>{{ python_version }}</td></tr>
+                <tr><td>Flask</td><td>{{ flask_version }}</td></tr>
+                <tr><td>flask-mysqldb</td><td>{{ flask_mysqldb_version }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

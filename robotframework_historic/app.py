@@ -6,7 +6,9 @@ import string
 import pytz
 import datetime
 import logging
+import platform
 import time
+from . import system_info
 from .args import parse_options
 
 app = Flask(__name__, template_folder="templates")
@@ -22,7 +24,86 @@ def index():
     cursor.execute("select * from TB_PROJECT ORDER BY Project_Name ASC;")
     data = cursor.fetchall()
     data = convert_utc_to_cst(data)
-    return render_template("index.html", data=data)
+    version = system_info.safe(_mysql_version)
+    status = system_info.mysql_support_status(
+        None if version == system_info.UNKNOWN else version, datetime.date.today()
+    )
+    footer = {"build": _central_build_info(), "maintenance_due": status != "ok"}
+    return render_template("index.html", data=data, footer=footer)
+
+
+def _central_build_info():
+    build = system_info.build_info()
+    build["build_date"] = system_info.to_central(build["build_date"])
+    build["started"] = system_info.to_central(build["started"])
+    return build
+
+
+def _mysql_version():
+    cursor = mysql.connection.cursor()
+    cursor.execute("SELECT VERSION()")
+    return cursor.fetchone()[0]
+
+
+def _last_result():
+    cursor = mysql.connection.cursor()
+    cursor.execute("SELECT MAX(Last_Updated) FROM robothistoric.TB_PROJECT")
+    return cursor.fetchone()[0]
+
+
+def _project_count():
+    cursor = mysql.connection.cursor()
+    cursor.execute("SELECT COUNT(*) FROM robothistoric.TB_PROJECT")
+    return cursor.fetchone()[0]
+
+
+def _schema_sizes():
+    cursor = mysql.connection.cursor()
+    cursor.execute(
+        "SELECT TABLE_SCHEMA, SUM(DATA_LENGTH + INDEX_LENGTH) "
+        "FROM information_schema.TABLES "
+        "WHERE TABLE_SCHEMA = 'robothistoric' "
+        "OR TABLE_SCHEMA IN (SELECT Project_Name FROM robothistoric.TB_PROJECT) "
+        "GROUP BY TABLE_SCHEMA ORDER BY 2 DESC"
+    )
+    return [(name, int(size or 0)) for name, size in cursor.fetchall()]
+
+
+def _mb(size):
+    return round(size / (1024 * 1024), 1)
+
+
+@app.route("/system", methods=["GET"])
+def system():
+    if session.get("role") != "lead":
+        return "Forbidden", 403
+    version = system_info.safe(_mysql_version)
+    known = None if version == system_info.UNKNOWN else version
+    last_result = system_info.safe(_last_result)
+    if last_result not in (None, system_info.UNKNOWN):
+        last_result = system_info.to_central(last_result)
+    sizes = system_info.safe(_schema_sizes)
+    if sizes == system_info.UNKNOWN:
+        total_size_mb = top_projects = system_info.UNKNOWN
+    else:
+        total_size_mb = _mb(sum(size for _, size in sizes))
+        top_projects = [
+            (name, _mb(size)) for name, size in sizes if name != "robothistoric"
+        ][:5]
+    return render_template(
+        "system.html",
+        build=_central_build_info(),
+        mysql_version=version,
+        mysql_status=system_info.mysql_support_status(known, datetime.date.today()),
+        mysql_support_end=system_info.support_end(known),
+        last_result=last_result,
+        project_count=system_info.safe(_project_count),
+        total_size_mb=total_size_mb,
+        top_projects=top_projects,
+        python_version=platform.python_version(),
+        flask_version=system_info.package_version("Flask"),
+        flask_mysqldb_version=system_info.package_version("flask-mysqldb"),
+    )
 
 
 @app.route("/redirect")

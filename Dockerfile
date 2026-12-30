@@ -9,6 +9,10 @@ COPY . /app
 WORKDIR /app
 RUN pip install .
 
+ARG GIT_COMMIT=""
+ARG BUILD_DATE=""
+ENV GIT_COMMIT=${GIT_COMMIT} BUILD_DATE=${BUILD_DATE}
+
 # Make port 5000 available to the world outside this container
 EXPOSE 5000
 

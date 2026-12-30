@@ -11,6 +11,7 @@ GUARDED = [
     ("GET", "/rf_full_data/delete"),
     ("GET", "/rf_full_data/deleconf/1"),
     ("GET", "/rf_full_data/edelete/1"),
+    ("GET", "/system"),
     ("POST", "/register"),
     ("POST", "/newdb"),
 ]
@@ -47,7 +48,13 @@ def test_viewer_forbidden(viewer, seed_unchanged, method, path):
 
 @pytest.mark.parametrize(
     "path",
-    ["/register", "/newdb", "/rf_full_data/deldbconf", "/rf_full_data/deleconf/1"],
+    [
+        "/register",
+        "/newdb",
+        "/rf_full_data/deldbconf",
+        "/rf_full_data/deleconf/1",
+        "/system",
+    ],
 )
 def test_lead_allowed_get(lead, seed_unchanged, path):
     assert lead.get(path).status_code == 200
