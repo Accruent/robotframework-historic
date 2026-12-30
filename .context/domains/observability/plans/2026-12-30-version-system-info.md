@@ -223,18 +223,18 @@ Add a home page footer that shows the version, commit, build date and "running s
 - Modify: `version.py`
 
 ### Steps
-- [ ] `version.py`: `VERSION = "0.4.0"`.
-- [ ] `README.md`: add a `## System info and MySQL support dates` section after "Release and rollback" (line 110). It covers:
+- [x] `version.py`: `VERSION = "0.4.0"`.
+- [x] `README.md`: add a `## System info and MySQL support dates` section after "Release and rollback" (line 110). It covers:
   - the footer contents and what `build dev` means;
   - the Leads-only `/system` page;
   - the status rules (OK above 12 months; yellow at 12 months or less; red at 6 months or less or past; unknown when not listed);
   - **how to add a support date:** add a `"<major>.<minor>": SupportEnd(date(YYYY, M, D), "<source>")` entry to `MYSQL_SUPPORT_END` in `robotframework_historic/system_info.py`. Use Azure's published date when it exists. Otherwise, use the MySQL community date with the source `"MySQL community (Azure date not yet published)"`. Add a status test, and bump the version.
   - **Replacing a provisional date:** when Azure publishes a date for a version that uses a community date (8.4 today), replace both the date and the source, update its tests, and bump the version.
-- [ ] `README.md` "Running tests" step 2: update `66 passed` to the actual total from the Phase 2 full run.
-- [ ] Commit: `docs(QE-7763): document system info and MySQL support dates; bump to 0.4.0`
+- [x] `README.md` "Running tests" step 2: update `66 passed` to the actual total from the Phase 2 full run.
+- [x] Commit: `docs(QE-7763): document system info and MySQL support dates; bump to 0.4.0`
 
 ### Success Criteria
-- [ ] The README explains how to add a MySQL support date (AC6), and the expected test count matches the actual run.
+- [x] The README explains how to add a MySQL support date (AC6), and the expected test count matches the actual run.
 
 ---
 

@@ -113,6 +113,31 @@ See [docs/RELEASE.md](docs/RELEASE.md) for the release steps, post-release smoke
 
 ---
 
+## System info and MySQL support dates
+
+The home page footer shows the running version, the build commit (linked to GitHub), the build date and when the app started, in US/Central time. Images published by the `build-and-publish` workflow are stamped with `GIT_COMMIT` and `BUILD_DATE`. Local or unstamped builds show `build dev` and `built unknown`.
+
+When the MySQL server needs attention, the footer also shows a `maintenance due` badge. It doesn't show any MySQL details to non-Leads.
+
+Leads see a **System Info** button that opens `/system`. That page shows the build, MySQL version and support status, the support end date and its source, the last result received, the project count, the database sizes and the Python, Flask and flask-mysqldb versions. Any item that can't be read shows `unknown`.
+
+MySQL support status uses calendar months before the support end date:
+
+| Status | When |
+|---|---|
+| `ok` | More than 12 months before support ends |
+| `yellow` | 12 months or less before support ends |
+| `red` | 6 months or less before support ends, or after it has ended |
+| `unknown` | The MySQL version can't be read or isn't listed |
+
+The footer badge shows for `yellow`, `red` and `unknown`.
+
+**Adding a support date:** add a `"<major>.<minor>": SupportEnd(date(YYYY, M, D), "<source>")` entry to `MYSQL_SUPPORT_END` in [robotframework_historic/system_info.py](robotframework_historic/system_info.py). Use Azure's published date when it exists. Otherwise, use the MySQL community date with the source `"MySQL community (Azure date not yet published)"`. Add a status test in `tests/test_system_info.py`, and bump the version in `version.py`.
+
+**Replacing a provisional date:** when Azure publishes a date for a version that uses a community date (8.4 today), replace both the date and the source, update its tests, and bump the version.
+
+---
+
 ## Running tests
 
 The pytest suite runs in a `tests` compose service against the seeded MySQL. No venv or host Python is needed; you only need Git and Docker with the Compose plugin (`docker compose version` should print a version).
@@ -125,7 +150,7 @@ Local MySQL runs 8.0. If you have a `db_data` volume from the old MySQL 5.7 setu
    ```
    docker compose up -d db
    ```
-2. Run the full suite. The first run builds the `tests` image. Expect a summary like `66 passed`:
+2. Run the full suite. The first run builds the `tests` image. Expect a summary like `96 passed`:
    ```
    docker compose --profile test run --rm tests
    ```
