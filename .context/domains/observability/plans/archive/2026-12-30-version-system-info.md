@@ -10,7 +10,7 @@ phases: 5
 
 # QE-7763: Running Version, System Info Page and MySQL Support Alert — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan phase by phase. Steps use checkbox (`- [ ]`) syntax for tracking. Don't use virtual environments; run tests through docker compose. Work on branch `QE-7763` in this worktree.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan phase by phase. Steps use checkbox (`- [x]`) syntax for tracking. Don't use virtual environments; run tests through docker compose. Work on branch `QE-7763` in this worktree.
 
 ## Overview
 Add a home page footer that shows the version, commit, build date and "running since", plus a plain "maintenance due" marker when MySQL needs attention. Add a Leads-only `/system` page with build, MySQL and data details. Store the MySQL support dates in the repo, and stamp the commit and build date into the published image.
@@ -184,11 +184,11 @@ Add a home page footer that shows the version, commit, build date and "running s
 - [x] `/system` returns 403 for unauthenticated and Viewer sessions and 200 for Leads. The footer marker and hiding tests pass (AC2, AC3, AC4, AC5).
 
 #### Manual Verification (unauthenticated first)
-- [ ] `docker compose build rfhistoric; docker compose up -d`
-- [ ] Unauthenticated: `(Invoke-WebRequest http://localhost:5001/).StatusCode` → `200`. In a browser, the footer shows `build dev`, a `running since` time in CST, and `maintenance due`, because local MySQL 8.0 is within 6 months of 2027-01-31 as of 2026-12-30. There is no MySQL text and no System Info button.
-- [ ] Unauthenticated: `try { Invoke-WebRequest http://localhost:5001/system } catch { $_.Exception.Response.StatusCode.value__ }` → `403`.
-- [ ] Viewer: log in as a Viewer user and repeat the two checks above → the same results (`403`, no MySQL text, no button).
-- [ ] Lead: log in as a Lead user. The **System Info** button is visible, and `/system` → `200`. The page shows MySQL `8.0.x`, status red, support end Jan 31 2027 (Azure standard support), a last result time, project count `3`, a total size, top projects including `rf_full_data`, and the Python, Flask and flask-mysqldb versions.
+- [x] `docker compose build rfhistoric; docker compose up -d`
+- [x] Unauthenticated: `(Invoke-WebRequest http://localhost:5001/).StatusCode` → `200`. In a browser, the footer shows `build dev`, a `running since` time in CST, and `maintenance due`, because local MySQL 8.0 is within 6 months of 2027-01-31 as of 2026-12-30. There is no MySQL text and no System Info button.
+- [x] Unauthenticated: `try { Invoke-WebRequest http://localhost:5001/system } catch { $_.Exception.Response.StatusCode.value__ }` → `403`.
+- [x] Viewer: log in as a Viewer user and repeat the two checks above → the same results (`403`, no MySQL text, no button).
+- [x] Lead: log in as a Lead user. The **System Info** button is visible, and `/system` → `200`. The page shows MySQL `8.0.x`, status red, support end Jan 31 2027 (Azure standard support), a last result time, project count `3`, a total size, top projects including `rf_full_data`, and the Python, Flask and flask-mysqldb versions.
 
 ---
 
